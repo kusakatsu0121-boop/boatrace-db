@@ -58,6 +58,7 @@ python3 "$ROOT/patch_insurance_guidance_20260930.py" "$RUNTIME"
 # and the key documents or fallback contact.
 python3 "$ROOT/patch_concrete_hw_pension_20260930.py" "$RUNTIME"
 
+
 # Clarify calculation assumptions, application state, real missing fields,
 # insurer identity, statutory deadlines, and optional metadata in the report.
 python3 "$ROOT/patch_output_clarity_20261010.py" "$RUNTIME"
@@ -95,11 +96,12 @@ path.write_text(text, encoding='utf-8')
 print('optional delivery-email patch applied')
 PY
 
-python3 -m pip install --no-cache-dir pymupdf==1.26.3
-python3 - <<'PY'
-import fitz
-print('PyMuPDF', fitz.VersionBind)
-PY
+# Concrete window guidance still missing from PR #222, re-anchored (2026-12-20).
+python3 "$ROOT/patch_reader_guidance_remnants_20261220.py" "$RUNTIME"
+
+# HTML-only reports require Python standard library; no PDF dependency.
+python3 "$ROOT/patch_html_only_20261005.py" "$RUNTIME"
+
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
 # the current file-based flow working unchanged when persistence is disabled.
