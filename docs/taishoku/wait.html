@@ -32,8 +32,9 @@ const params=new URLSearchParams(location.search);
 const fragment=location.hash.startsWith('#')?location.hash.slice(1):'';
 const fromQuery=params.get('instant_token')||'';
 const remembered=sessionStorage.getItem('taishoku_instant_token')||'';
-const token=fragment||fromQuery||remembered;
-const valid=/^[A-Za-z0-9_-]{43}$/.test(token);
+const tokenPattern=/^[A-Za-z0-9_-]{43}$/;
+const token=[fragment,fromQuery,remembered].find(v=>tokenPattern.test(v))||'';
+const valid=tokenPattern.test(token);
 const note=document.getElementById('note');
 
 if(valid){
