@@ -102,6 +102,9 @@ python3 "$ROOT/patch_reader_guidance_remnants_20261220.py" "$RUNTIME"
 # HTML-only reports require Python standard library; no PDF dependency.
 python3 "$ROOT/patch_html_only_20261005.py" "$RUNTIME"
 
+# Guidance for benefits not covered before (coverage audit 2026-12-20).
+python3 "$ROOT/patch_additional_benefits_20261220.py" "$RUNTIME"
+
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
 # the current file-based flow working unchanged when persistence is disabled.
