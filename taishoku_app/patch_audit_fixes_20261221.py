@@ -150,4 +150,23 @@ if ws.exists():
         ws.write_text(t2, encoding='utf-8')
         changed.append('workflow_webhook_v0.1/webhook_server.mjs')
 
+
+# 7) Round-2 regression fixes: sentences that promised content the page
+# does not always contain, and the report date in JST instead of UTC.
+patch(
+    'report_template_v0.1/render_report.py',
+    '離職理由が未確定でも、分かる範囲の金額は条件を明記して表示します。',
+    '賃金や加入期間が分かり次第、条件を明記して金額を計算できます。',
+)
+patch(
+    'report_template_v0.1/report_template.html',
+    '期限は上の「まずやること」に出しています。ここでは選択肢だけ確認できます。',
+    '手続きの期限は、退職日が決まっている場合は上の「まずやること」に日付つきで出しています。ここでは選択肢だけ確認できます。',
+)
+patch(
+    'workflow_pipeline_v0.1/process_tally_submission.mjs',
+    "return Number.isNaN(parsed.getTime()) ? utcDate() : utcDate(parsed);",
+    "if (Number.isNaN(parsed.getTime())) return utcDate();\n  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(parsed);",
+)
+
 print('patched:', ', '.join(changed))
