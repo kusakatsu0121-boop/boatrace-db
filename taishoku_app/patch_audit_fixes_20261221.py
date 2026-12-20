@@ -169,4 +169,39 @@ patch(
     "if (Number.isNaN(parsed.getTime())) return utcDate();\n  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(parsed);",
 )
 
+
+# 8) Option resolution: current visible label wins over the historical ID
+# map. Tally keeps an option's UUID when its label is edited, so the ID map
+# went stale (the option now labelled "dismissal encouragement" still
+# carries the UUID once used for "commute/relocation", and reports showed
+# the wrong reason). Verified live 2026-12-21 with a single-selection test.
+patch(
+    'workflow_rule_package_v0.1/normalize_tally_submission.mjs',
+    """  // 1) Preserve known historical option IDs.
+  if (field.options?.[selected]) return { value: field.options[selected], known: true };
+
+  // 2) Tally's official webhook includes option metadata. Resolve current IDs by their visible text.
+  const runtimeText = runtimeOptionText(source, selected) ?? (typeof selected === 'string' ? selected : null);
+  if (runtimeText) {
+    const wanted = normalizeLabel(runtimeText);
+    for (const [label, internal] of Object.entries(field.option_labels || {})) {
+      if (normalizeLabel(label) === wanted) return { value: internal, known: true };
+    }
+  }
+  return { value: selected, known: false, runtime_text: runtimeText };""",
+    """  // 1) Resolve by the option's current visible text first: Tally keeps an
+  // option's ID when its label is edited, so historical ID maps go stale.
+  const runtimeText = runtimeOptionText(source, selected) ?? (typeof selected === 'string' ? selected : null);
+  if (runtimeText) {
+    const wanted = normalizeLabel(runtimeText);
+    for (const [label, internal] of Object.entries(field.option_labels || {})) {
+      if (normalizeLabel(label) === wanted) return { value: internal, known: true };
+    }
+  }
+
+  // 2) Fall back to known historical option IDs.
+  if (field.options?.[selected]) return { value: field.options[selected], known: true };
+  return { value: selected, known: false, runtime_text: runtimeText };""",
+)
+
 print('patched:', ', '.join(changed))
