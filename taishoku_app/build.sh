@@ -111,6 +111,9 @@ python3 "$ROOT/patch_fix_abolished_allowance_20261220.py" "$RUNTIME"
 # Fixes from the two-AI full-text defect hunt (2026-12-20).
 python3 "$ROOT/patch_review_fixes_20261220.py" "$RUNTIME"
 
+# Verified cautions from the expanded multi-AI defect hunt (2026-12-20).
+python3 "$ROOT/patch_deepseek_additions_20261220.py" "$RUNTIME"
+
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
 # the current file-based flow working unchanged when persistence is disabled.
