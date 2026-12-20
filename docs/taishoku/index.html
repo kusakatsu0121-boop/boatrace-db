@@ -61,7 +61,7 @@ document.getElementById('start').addEventListener('click',()=>{
   btn.disabled=true;
   btn.textContent='フォームを開いています…';
   const token=makeToken();
-  try{ sessionStorage.setItem('taishoku_instant_token',token); }catch(_e){}
+  try{ sessionStorage.setItem('taishoku_instant_token',token); localStorage.setItem('taishoku_instant_token',token); }catch(_e){}
   const target=new URL('https://tally.so/r/QKyVpY');
   target.searchParams.set('instant_token',token);
   const here=new URL(location.href);
