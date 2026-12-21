@@ -44,15 +44,4 @@ patch(CSS,
   '  .total-card .amount { font-size: 30px; }',
   '  .total-card .amount { font-size: 30px; }\n  .roadmap-step { padding: 14px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfd; margin-bottom: 10px; }\n  .task-detail { padding: 16px 14px; }')
 
-HTML = 'report_template_v0.1/report_template.html'
-patch(HTML,
-  '<p class="lead">最初に全体の流れを見て、そのあと必要なところを詳しく確認できます。</p>',
-  '<p class="lead">まず「まずやること」だけ見れば大丈夫です。詳しい内容は、その下にあります。</p>')
-patch(HTML,
-  '<h2 class="roadmap-heading">確認する順番</h2>',
-  '<h2 class="roadmap-heading">まずやること（この順番で）</h2>')
-patch(HTML,
-  '<h2>確認する順番を詳しく見る</h2>',
-  '<h2>やることの詳しい内容</h2>')
-
 print('report mobile patch applied:', ', '.join(changed))
