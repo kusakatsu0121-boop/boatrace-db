@@ -1,5 +1,5 @@
 {
-  "map_version": "2.1.2",
+  "map_version": "2.1.3",
   "form_id": "QKyVpY",
   "form_url": "https://tally.so/r/QKyVpY",
   "form_title": "あなた専用・退職前後ワークフロー 個別レポート作成フォーム",
@@ -91,7 +91,12 @@
       },
       "question_aliases": [
         "会社や窓口から、期限を示されたものはありますか？"
-      ]
+      ],
+      "option_labels": {
+        "ない": "no",
+        "ある": "yes",
+        "分からない": "unknown"
+      }
     },
     {
       "internal_key": "deadline_date",
@@ -118,6 +123,12 @@
         "49ad2265-7d70-4488-a34f-20ea4afe7d1d": "not_received",
         "77d46af0-f318-4eb3-afdd-66a94414a270": "requested",
         "1dd902bb-2301-4026-9d07-0ae2b6210fa5": "unknown"
+      },
+      "option_labels": {
+        "届いている": "received",
+        "まだ届いていない": "not_received",
+        "会社へ発行を依頼している": "requested",
+        "分からない": "unknown"
       }
     },
     {
@@ -150,6 +161,17 @@
         "3e5ba09e-6445-48e7-b0c8-c4acb2b3c37e": "exit_date_fixed",
         "5479b885-a2a2-42ee-94df-40ef3aa4f79d": "other",
         "3bd81a47-b1af-4e17-9817-61e2778d82a8": "unknown"
+      },
+      "option_labels": {
+        "まだ何も伝えていない": "nothing",
+        "体調や勤務継続について相談した": "health_or_continuation_consulted",
+        "休職について相談・申請した": "leave_consulted_or_applied",
+        "退職を考えていると伝えた": "mentioned_considering_exit",
+        "退職意思を伝えた": "exit_intent_told",
+        "退職届を提出した": "exit_notice_submitted",
+        "退職日まで決まっている": "exit_date_fixed",
+        "その他": "other",
+        "分からない": "unknown"
       }
     },
     {
@@ -172,9 +194,9 @@
         "541d9331-0186-4188-a62f-bb0a5dcc9de1": "unknown"
       },
       "question_aliases": [
-        "退職・休職を考える理由",
+        "今の仕事を続けることや、休職・退職を考えるきっかけになっていることを選んでください。※いくつ選んでも構いません。",
         "今の仕事を続けることや、休職・退職を考えるきっかけになっていることを選んでください。（※いくつ選んでも構いません。）",
-        "今の仕事を続けることや、休職・退職を考えるきっかけになっていることを選んでください。※いくつ選んでも構いません。"
+        "退職・休職を考える理由"
       ],
       "option_labels": {
         "体調不良": "health",
@@ -286,7 +308,10 @@
         "ある": "worked_or_planned",
         "ない": "not_worked_or_not_planned",
         "まだ決まっていない": "undecided",
-        "分からない": "unknown"
+        "分からない": "unknown",
+        "出勤した・出勤予定": "worked_or_planned",
+        "出勤していない・出勤しない予定": "not_worked_or_not_planned",
+        "まだ決めていない": "undecided"
       }
     },
     {
@@ -373,7 +398,11 @@
         "e3a92086-f8bd-4ddd-9745-98ef0bf536e6": "prefer_not_to_answer"
       },
       "option_labels": {
-        "分からない": "unknown"
+        "分からない": "unknown",
+        "相談・通院している": "consulting",
+        "予約している": "scheduled",
+        "まだ相談していない": "not_yet",
+        "回答したくない": "prefer_not_to_answer"
       }
     },
     {
@@ -386,6 +415,12 @@
         "bb9cc3b9-5fe4-4e27-b63d-f9f0af33672e": "not_yet",
         "3d7ea8d3-7c61-4b0c-9021-c3f60e537256": "told_no_system",
         "e76fcb88-aa28-433f-a769-cb3d092a08d4": "unknown"
+      },
+      "option_labels": {
+        "確認した": "checked",
+        "まだ確認していない": "not_yet",
+        "制度がないと言われた": "told_no_system",
+        "分からない": "unknown"
       }
     },
     {
@@ -399,6 +434,13 @@
         "5a732257-f696-4a9c-97c7-98a3587c11e1": "received_before",
         "56337060-196d-4001-826f-8921eaac68d8": "not_applied",
         "a870fd4b-f614-409a-a6a4-2905fd087431": "unknown"
+      },
+      "option_labels": {
+        "現在受給中": "receiving",
+        "申請中": "applying",
+        "以前受給していた": "received_before",
+        "まだ申請していない": "not_applied",
+        "対象になるか分からない": "unknown"
       }
     },
     {
@@ -620,9 +662,21 @@
       "question_aliases": [
         "今回、特に優先して整理したいことを3つまで選んでください",
         "今回、特に整理したいこと（最大2つ）",
-        "今回のレポートで、特に知りたい・整理したいことを選んでください。（※いくつ選んでも構いません。）",
-        "今回のレポートで、特に知りたい・整理したいことを選んでください。※いくつ選んでも構いません。"
-      ]
+        "今回のレポートで、特に知りたい・整理したいことを選んでください。※いくつ選んでも構いません。",
+        "今回のレポートで、特に知りたい・整理したいことを選んでください。※特に知りたいものを最大2つまで選んでください。",
+        "今回のレポートで、特に知りたい・整理したいことを選んでください。（※いくつ選んでも構いません。）"
+      ],
+      "option_labels": {
+        "傷病手当金の金額と受け取り方": "sickness_amount_and_process",
+        "失業手当の金額と受け取り方": "unemployment_amount_and_process",
+        "休職と退職を考える順番": "leave_and_exit_order",
+        "退職日・最終出勤日・有給の順番": "exit_last_work_paid_leave",
+        "会社へ伝えること": "what_to_tell_company",
+        "健康保険へ確認すること": "what_to_confirm_insurer",
+        "離職票の退職理由": "separation_reason",
+        "何から始めればよいか": "what_to_start",
+        "その他": "other"
+      }
     },
     {
       "internal_key": "paid_leave_balance_known",
@@ -634,6 +688,12 @@
         "a3ca661e-c4f0-4caa-9b85-bb7ff70b587e": "checking",
         "9ba1d6a1-ce6c-431a-bd40-eaf6e286dcae": "unknown",
         "010571ae-d234-4ffb-b14c-808f2dfe75db": "probably_none"
+      },
+      "option_labels": {
+        "分かる": "known",
+        "会社へ確認中": "checking",
+        "分からない": "unknown",
+        "残っていないと思う": "probably_none"
       }
     },
     {
@@ -660,6 +720,20 @@
         "6fdd17fc-6951-424d-9e7e-3ffd8bc38f26": "company_messages",
         "2ac6783d-dd6f-4c39-88ed-3bed79d3aba6": "none",
         "9a86b201-4107-48dd-83c1-75a7d71e9b1e": "unknown"
+      },
+      "option_labels": {
+        "給与明細": "pay_slips",
+        "勤怠記録": "attendance_records",
+        "雇用契約書・労働条件通知書": "employment_contract",
+        "就業規則": "work_rules",
+        "休職関係の書類": "leave_documents",
+        "傷病手当金の支給通知・申請書": "sickness_documents",
+        "退職届・退職合意書": "exit_documents",
+        "解雇・雇止め・退職勧奨に関する書類": "dismissal_documents",
+        "離職票": "separation_notice",
+        "会社とのメール・メッセージ": "company_messages",
+        "特にない": "none",
+        "分からない": "unknown"
       }
     },
     {
@@ -842,6 +916,17 @@
         "ある": "attends",
         "ない": "not_attend",
         "まだ決めていない": "undecided"
+      }
+    },
+    {
+      "internal_key": "absence_has",
+      "question": "病気やけがで、仕事を休んだ期間がありますか？",
+      "field_id": null,
+      "kind": "single",
+      "option_labels": {
+        "はい": "yes",
+        "いいえ": "no",
+        "分からない": "unknown"
       }
     }
   ]
