@@ -125,6 +125,9 @@ python3 "$ROOT/patch_form_audit_20261221.py" "$RUNTIME"
 # Mobile readability for the report: bigger text, clearer first steps (2026-12-21).
 python3 "$ROOT/patch_report_mobile_20261221.py" "$RUNTIME"
 
+# Readability round 2: darker secondary text (2026-12-22).
+python3 "$ROOT/patch_report_contrast_20261222.py" "$RUNTIME"
+
 
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
