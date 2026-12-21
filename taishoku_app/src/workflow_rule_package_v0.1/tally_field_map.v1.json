@@ -1,5 +1,5 @@
 {
-  "map_version": "2.1.3",
+  "map_version": "2.1.4",
   "form_id": "QKyVpY",
   "form_url": "https://tally.so/r/QKyVpY",
   "form_title": "あなた専用・退職前後ワークフロー 個別レポート作成フォーム",
@@ -915,7 +915,13 @@
       "option_labels": {
         "ある": "attends",
         "ない": "not_attend",
-        "まだ決めていない": "undecided"
+        "まだ決めていない": "undecided",
+        "まだ決まっていない": "undecided"
+      },
+      "options": {
+        "e7837886-79d3-43f5-bf8d-27bd0a860775": "attends",
+        "559c8e3b-d369-4615-89ff-46371a9af21a": "not_attend",
+        "65ce16bd-f5fa-45fa-8914-7c6620454545": "undecided"
       }
     },
     {
