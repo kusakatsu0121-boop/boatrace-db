@@ -122,6 +122,9 @@ python3 "$ROOT/patch_audit_fixes_20261221.py" "$RUNTIME"
 # days, pension/pregnancy/extension handling (2026-12-21).
 python3 "$ROOT/patch_form_audit_20261221.py" "$RUNTIME"
 
+# Mobile readability for the report: bigger text, clearer first steps (2026-12-21).
+python3 "$ROOT/patch_report_mobile_20261221.py" "$RUNTIME"
+
 
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps

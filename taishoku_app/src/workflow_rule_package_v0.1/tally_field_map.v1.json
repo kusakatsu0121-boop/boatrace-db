@@ -1,5 +1,5 @@
 {
-  "map_version": "2.1.4",
+  "map_version": "2.1.5",
   "form_id": "QKyVpY",
   "form_url": "https://tally.so/r/QKyVpY",
   "form_title": "あなた専用・退職前後ワークフロー 個別レポート作成フォーム",
@@ -800,7 +800,10 @@
       "internal_key": "wage_paid_days_6m",
       "question": "直近6か月で、給料が出た日は合計でおよそ何日分ですか（日給・時給の方は特に正確に）",
       "field_id": null,
-      "kind": "number"
+      "kind": "number",
+      "question_aliases": [
+        "ここ6か月で、給料が出た日は全部で何日ですか（おおよそで構いません。日給・時給の方は、働いた日数を数えてください）"
+      ]
     },
     {
       "internal_key": "pension_status",
