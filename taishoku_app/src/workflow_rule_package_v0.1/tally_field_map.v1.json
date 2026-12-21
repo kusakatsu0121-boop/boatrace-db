@@ -1,5 +1,5 @@
 {
-  "map_version": "2.1.0",
+  "map_version": "2.1.1",
   "form_id": "QKyVpY",
   "form_url": "https://tally.so/r/QKyVpY",
   "form_title": "あなた専用・退職前後ワークフロー 個別レポート作成フォーム",
@@ -292,7 +292,10 @@
       "internal_key": "pension_premium_regular_month",
       "question": "通常月の給与明細にある厚生年金保険料",
       "field_id": "f048dbf0-2043-45f0-8f38-3f1cfd3f341e",
-      "kind": "number"
+      "kind": "number",
+      "field_id_aliases": [
+        "4ad7805f-ca82-4fb4-9695-edb0e66183f3"
+      ]
     },
     {
       "internal_key": "remuneration_changed_12m",
@@ -407,19 +410,28 @@
       "internal_key": "known_total_amount",
       "question": "これまでの支給総額",
       "field_id": "dfb29fa1-fce3-42c4-bf3e-04ecef57c646",
-      "kind": "number"
+      "kind": "number",
+      "field_id_aliases": [
+        "cf495f00-b59f-4ca1-90dd-bebcb4b6fc48"
+      ]
     },
     {
       "internal_key": "known_paid_days",
       "question": "支給対象となった日数",
       "field_id": "f2767f86-08ed-4324-b422-f39510a47ef3",
-      "kind": "number"
+      "kind": "number",
+      "field_id_aliases": [
+        "7007dda9-1a31-4d3b-b83d-d9855fcb6caa"
+      ]
     },
     {
       "internal_key": "first_eligible_date",
       "question": "最初に支給対象となった日",
       "field_id": "71051bbf-e23e-4ab2-a49f-2a956075ff08",
-      "kind": "date"
+      "kind": "date",
+      "field_id_aliases": [
+        "c131afe0-3c56-446a-bfbc-86069c6214bf"
+      ]
     },
     {
       "internal_key": "health_insurance_type",
@@ -536,6 +548,7 @@
       "field_id": "541e0cfe-1608-4773-a21f-652bd0bec4d4",
       "kind": "number",
       "field_id_aliases": [
+        "00dd99b6-a93f-43bb-bcbd-f7ba6128fcbc",
         "a286b18a-29a7-40da-9e12-dd587067df9d"
       ],
       "question_aliases": [
@@ -552,6 +565,12 @@
         "7db6bb6a-cd6a-42ed-8bd4-1da2d732c0c1": "six_month_total",
         "06b5457c-6c02-473b-840c-caf73599033f": "regular_month",
         "f6ed070f-cadb-4cad-8a23-93fbbbda3e24": "unavailable"
+      },
+      "option_labels": {
+        "6か月分の合計額を入力する": "six_month_total",
+        "おおよその通常月の金額を入力する": "regular_month",
+        "通常月の金額を入力する": "regular_month",
+        "確認しない": "unavailable"
       }
     },
     {
@@ -689,8 +708,15 @@
     {
       "internal_key": "standard_monthly_remuneration",
       "question": "標準報酬月額（円）",
-      "field_id": null,
-      "kind": "number"
+      "field_id": "1d47fe48-8ca9-4216-9b76-95665ef31293",
+      "kind": "number",
+      "field_id_aliases": [
+        "97e8d188-ea8e-47a5-bbb8-c8ca0dcb130a"
+      ],
+      "question_aliases": [
+        "標準報酬月額（円）給与明細の『標準報酬月額』の欄の金額です。分からなければ、おおよその金額でも進めます。",
+        "標準報酬月額"
+      ]
     },
     {
       "internal_key": "wage_paid_days_6m",
