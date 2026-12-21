@@ -259,6 +259,21 @@ patch(
   }""",
 )
 
+# --- 7) special (company-side reason) scenario --------------------------------
+patch(
+    EV,
+    "    if (result.scenarios.length === 2) result.scenario_difference_yen = result.scenarios[1].total_yen - result.scenarios[0].total_yen;\n  }",
+    """    if (result.scenarios.length === 2) result.scenario_difference_yen = result.scenarios[1].total_yen - result.scenarios[0].total_yen;
+  }
+  if (result.reason.status_code === 'EI_REASON_NEED_FACTS' && !result.scenarios.some(s => s.id === 'special_if_recognized')) {
+    const sDays2 = specialDays(input);
+    if (result.benefit_daily_yen && sDays2 && sDays2 !== gDays) {
+      result.scenarios.push({ id: 'special_if_recognized', label: '離職理由が会社都合など（特定受給資格者）として認められた場合', days: sDays2, total_yen: result.benefit_daily_yen * sDays2, confidence: 'conditional_reference' });
+      if (result.scenarios.length === 2) result.scenario_difference_yen = result.scenarios[1].total_yen - result.scenarios[0].total_yen;
+    }
+  }""",
+)
+
 # --- 8) two-month restriction before 2025-04 -----------------------------------
 patch(
     RJ,
