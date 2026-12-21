@@ -117,6 +117,11 @@ python3 "$ROOT/patch_deepseek_additions_20261220.py" "$RUNTIME"
 # Full-test + 5-AI audit fixes: delivery gate, pre-exit deadlines, retirement reasons (2026-12-21).
 python3 "$ROOT/patch_audit_fixes_20261221.py" "$RUNTIME"
 
+# Form audit fixes: birth-date age derivation, staged absence answers,
+# Kenpo rounding, wage minimum guarantee, high-age lump sum, disability
+# days, pension/pregnancy/extension handling (2026-12-21).
+python3 "$ROOT/patch_form_audit_20261221.py" "$RUNTIME"
+
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
 # the current file-based flow working unchanged when persistence is disabled.
@@ -143,3 +148,4 @@ if [ -f "$RUNTIME/workflow_report_access_v0.1/report_access.mjs" ]; then
 fi
 
 echo "taishoku build ready"
+
