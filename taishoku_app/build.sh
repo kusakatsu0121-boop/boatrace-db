@@ -122,6 +122,9 @@ python3 "$ROOT/patch_audit_fixes_20261221.py" "$RUNTIME"
 # days, pension/pregnancy/extension handling (2026-12-21).
 python3 "$ROOT/patch_form_audit_20261221.py" "$RUNTIME"
 
+# Temporary diagnostic (2026-12-21): log adapter warnings to identify the review gate cause.
+python3 "$ROOT/patch_debug_warnings_20261221.py" "$RUNTIME"
+
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
 # the current file-based flow working unchanged when persistence is disabled.
