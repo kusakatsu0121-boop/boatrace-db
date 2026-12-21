@@ -80,7 +80,16 @@ function parseNumber(value) {''',
 patch(
     NZ,
     '  normalized.adapter_warnings = unmapped;',
-    '''  // 2026-12-21: the split status questions recombine into the legacy
+    '''  // 2026-12-21: the pre-exit last-day attendance question feeds the same
+  // sickness post-exit checks that read worked_on_exit_date (which is only
+  // asked of people who already left).
+  if (!normalized.worked_on_exit_date && normalized.last_day_attendance) {
+    if (normalized.last_day_attendance === 'attends') normalized.worked_on_exit_date = 'worked_or_planned';
+    else if (normalized.last_day_attendance === 'not_attend') normalized.worked_on_exit_date = 'not_worked_or_not_planned';
+    else if (normalized.last_day_attendance === 'undecided') normalized.worked_on_exit_date = 'undecided';
+  }
+
+  // 2026-12-21: the split status questions recombine into the legacy
   // "working with health concern" status used by the health module.
   if (normalized.employment_status === 'working' && normalized.health_concern === 'yes') {
     normalized.employment_status = 'working_with_health_concern';
@@ -325,7 +334,7 @@ patch(
                 '<span class="label">高年齢求職者給付金（一時金）の目安</span>'
                 f'<span class="amount">{yen(lump.get("total_yen"))}</span>'
                 '<p class="note">※65歳以上では、失業手当（基本手当）ではなく一時金です。'
-                f'1日あたりの金額×{lump.get("days")}日分で計算しています。対象になるかと最終的な金額は、ハローワークが決めます。</p>'
+                f'1日あたり{yen(lump.get("daily_yen"))}×{lump.get("days")}日分で計算しています。対象になるかと最終的な金額は、ハローワークが決めます。</p>'
                 '</div>'
             )
         return (
