@@ -1,0 +1,363 @@
+{
+  "map_version": "light-1.0.0",
+  "form_id": "LIGHT_FORM_ID_UNSET",
+  "form_url": "https://tally.so/r/QKyVpY",
+  "form_title": "あなた専用・退職前後ワークフロー 個別レポート作成フォーム",
+  "observed_at": "2026-12-21",
+  "note": "field_idを優先し、Tally公式Webhookのlabel/optionsメタデータでも照合する。質問文・選択肢IDが編集で変わっても、既知のラベルへ安全に変換する。未対応値は推測せずadapter_warningsへ送る。",
+  "fields": [
+    {
+      "internal_key": "display_name",
+      "question": "レポートに表示するニックネームを入力してください",
+      "field_id": "3a7cc55a-5fde-476a-a2c1-fa09f7d37ff8",
+      "kind": "text",
+      "question_aliases": [
+        "PDFに表示するニックネームを入力してください",
+        "お名前またはPDFに表示する名前",
+        "お名前またはレポートに表示する名前"
+      ]
+    },
+    {
+      "internal_key": "employment_status",
+      "question": "現在の状態に最も近いもの",
+      "field_id": "7b83690e-7554-4279-b34a-9aed960d5a0e",
+      "kind": "single",
+      "options": {
+        "9b25f5e5-466d-4570-ac55-e638424daead": "working",
+        "9ac3f9ad-507c-4608-b6e9-0a78d7546e82": "working_with_health_concern",
+        "ac87a6cb-c9ec-443f-9a05-1802dfe5a53c": "absent_long_term",
+        "66e1c646-801e-477c-8070-339d205c1f34": "on_leave",
+        "98f45840-3248-4b6b-85ef-514f69ead8c9": "exit_date_fixed_employed",
+        "a0e76cfb-48c5-48e6-8b12-eb46a614ab57": "using_paid_leave",
+        "08851faa-cc91-49c0-8263-ae159fbdc37c": "retired",
+        "73e65789-5f01-4b94-8064-e87f560754cc": "unknown"
+      },
+      "question_aliases": [
+        "いまの出勤・在籍の状態は、次のどれですか"
+      ],
+      "option_labels": {
+        "出勤して働いている": "working",
+        "通常勤務中": "working",
+        "体調に不安があるが勤務中": "working_with_health_concern",
+        "休職中で出勤していない": "on_leave",
+        "休職中": "on_leave",
+        "有給休暇を消化中で出勤していない": "using_paid_leave",
+        "有給消化中": "using_paid_leave",
+        "欠勤が続いている": "absent_long_term",
+        "欠勤・長期の休みを取っている": "absent_long_term",
+        "退職日が決まっている（出勤していない）": "exit_date_fixed_employed",
+        "退職日が決まっている": "exit_date_fixed_employed",
+        "すでに退職した": "retired",
+        "自分でも整理できていない": "unknown",
+        "分からない": "unknown"
+      }
+    },
+    {
+      "internal_key": "exit_date_status",
+      "question": "退職日は決まっていますか",
+      "field_id": "8c20805a-8391-4a08-b54a-6a369d32e2e2",
+      "kind": "single",
+      "options": {
+        "5c9c1adb-625e-4694-b770-927d868ddea8": "not_decided",
+        "4169b799-815b-4794-854c-12a6adefbd4e": "discussing",
+        "96b5cb5b-1a50-40d6-93cf-e616a6456892": "decided",
+        "b3e064c3-8618-4d06-ad81-02d8dec6728d": "already_retired"
+      },
+      "option_labels": {
+        "分からない": "unknown"
+      }
+    },
+    {
+      "internal_key": "exit_date",
+      "question": "退職日",
+      "field_id": "09450e73-9117-4077-bd7c-51298550017e",
+      "kind": "date"
+    },
+    {
+      "internal_key": "main_exit_reason",
+      "question": "選んだ理由の中で、一番大きな理由を1つ選んでください",
+      "field_id": "47568c87-3082-4b72-9352-4d0b402d9704",
+      "kind": "single",
+      "options": {
+        "c0a9cdd8-4364-47f2-b6d3-8fc23ca5227f": "health",
+        "2df71bd8-e63e-412b-b6b8-f25302d0ab3b": "long_hours",
+        "b3ff9177-1e60-48c9-b182-f3b234a45e43": "harassment",
+        "f2a7d113-dc8e-4cd7-887b-d86dae6d2328": "relationships",
+        "39d43d46-726b-4cf5-9e5b-41e622d3a458": "conditions_mismatch",
+        "6161e01c-e634-4b2d-b9cb-4ac497540ca8": "pay_treatment",
+        "edcef63b-9268-49b7-b64c-9effc670aa35": "dismissal_nonrenewal_encouragement",
+        "4a601d5d-9bc4-4768-99a2-ac2bfb655f83": "care_family",
+        "3f073a35-1bc2-41d8-8a54-056297bb4a00": "commute_relocation",
+        "1fb337e0-8f03-4e81-986e-83cb9b65afcf": "career_work",
+        "d266ea04-dde3-4659-8be4-25b1dd047105": "other",
+        "876afed0-9c36-4a58-95a8-0495c25e8c3a": "unknown"
+      },
+      "question_aliases": [
+        "一番大きな理由",
+        "選んだ理由の中で、一番大きな理由を1つ選んでください",
+        "選んだ理由の中で、一番大きな理由を1つ選んでください※レポートで優先して整理するために使います。離職理由の法的な判定には使いません。"
+      ],
+      "option_labels": {
+        "体調不良": "health",
+        "体調や心身の不調": "health",
+        "長時間労働・仕事量": "long_hours",
+        "残業・長時間労働": "long_hours",
+        "仕事量や業務負担が大きい": "workload_burden",
+        "ハラスメント・職場環境": "harassment",
+        "ハラスメント・嫌がらせ・著しい冷遇": "harassment",
+        "人間関係": "relationships",
+        "上司・同僚などとの人間関係": "relationships",
+        "採用時の説明と実際の労働条件が違う": "conditions_mismatch",
+        "求人・面接・契約時の説明と、実際の労働条件が違う": "conditions_mismatch",
+        "給与の未払い・大幅な減額など": "unpaid_or_reduction",
+        "給与・待遇": "pay_treatment",
+        "給与・待遇への不満": "pay_treatment",
+        "解雇・雇止め・退職勧奨": "dismissal_nonrenewal_encouragement",
+        "解雇・退職を勧められた": "dismissal_encouragement",
+        "雇止め・契約を更新してもらえない": "nonrenewal",
+        "育児・介護・家庭事情": "care_family",
+        "育児・介護などの家庭事情": "care_family",
+        "通勤・転居": "commute_relocation",
+        "通勤が難しくなった": "commute_difficulty",
+        "キャリア・仕事内容": "career_work",
+        "仕事内容が合わない・今後のキャリア": "career_work",
+        "その他": "other",
+        "まだ整理できていない": "unknown",
+        "まだ自分でも整理できていない": "unknown",
+        "定年退職": "retirement_age",
+        "定年": "retirement_age",
+        "継続雇用（再雇用）期間の終了": "continued_employment_end",
+        "継続雇用期間の終了": "continued_employment_end",
+        "再雇用期間の満了": "continued_employment_end"
+      }
+    },
+    {
+      "internal_key": "can_start_new_job",
+      "question": "体調などを考えると、次の仕事は始められそうですか？",
+      "field_id": "ca2dcdc1-78e0-4aa5-80bd-62b7046dec0d",
+      "kind": "single",
+      "options": {
+        "9fac756c-1c16-4d4a-8e0d-d800945737cd": "now",
+        "09f16e3a-38d6-4957-955b-6b190eceeea0": "difficult",
+        "d168c2f0-ea98-41b2-9e72-cc0eccb831f7": "unknown",
+        "06f0dc6e-136b-4a64-8b52-c41e3768e1df": "next_job_decided"
+      },
+      "question_aliases": [
+        "現在、新しい仕事を始められそうですか",
+        "現在、新しい仕事を始められそうですか？",
+        "体調などを考えると、次の仕事は始められそうですか？"
+      ],
+      "option_labels": {
+        "始められそう": "now",
+        "しばらくは難しそう": "difficult",
+        "まだ分からない": "unknown",
+        "分からない": "unknown",
+        "今すぐ始められる": "now",
+        "今は難しい": "difficult",
+        "すでに次の仕事が決まっている": "next_job_decided"
+      }
+    },
+    {
+      "internal_key": "health_insurance_type",
+      "question": "加入している健康保険",
+      "field_id": "768176b8-bef7-4c69-a433-c491eb76d3f6",
+      "kind": "single",
+      "options": {
+        "267ccc5e-3c4f-49a0-922b-4e753f4a0a51": "other",
+        "c78096f3-faba-4c51-b0c4-f51e12d1e787": "unknown"
+      },
+      "question_aliases": [
+        "いま入っている健康保険はどれですか"
+      ],
+      "option_labels": {
+        "協会けんぽ": "kyokai_kenpo",
+        "健康保険組合": "health_insurance_association",
+        "共済組合": "mutual_aid",
+        "国民健康保険": "national_health_insurance",
+        "分からない": "unknown"
+      }
+    },
+    {
+      "internal_key": "insured_period_before_exit",
+      "question": "退職日までに、会社の健康保険の被保険者期間が継続して1年以上ありますか？",
+      "field_id": "4fa78035-7752-40cc-b258-c59d795f55bb",
+      "kind": "single",
+      "options": {
+        "a141bea2-c935-449a-9307-c7919e0f4663": "1y_plus",
+        "13535daa-adac-42d7-96a8-e106006884db": "under_1y",
+        "d329ef03-5efb-4548-ba7b-6a63d6fe8710": "gap",
+        "88450bc9-dfaa-4531-b428-64322075c6e4": "unknown"
+      },
+      "question_aliases": [
+        "いまの健康保険には、続けて1年以上入っていますか",
+        "会社の健康保険へ加入している期間",
+        "退職する日までに、今の会社の健康保険に入っていた期間は、続けて1年以上ありますか",
+        "退職日までに、会社の健康保険の被保険者期間が継続して1年以上ありますか？",
+        "退職日までに、会社の健康保険へ継続して1年以上加入していますか？"
+      ],
+      "option_labels": {
+        "1年以上": "1y_plus",
+        "はい": "1y_plus",
+        "1年未満": "under_1y",
+        "いいえ": "under_1y",
+        "途中で途切れている": "gap",
+        "加入が途中で途切れている": "gap",
+        "分からない": "unknown",
+        "まだ分からない": "unknown",
+        "いいえ（途中で保険が変わった）": "under_1y"
+      }
+    },
+    {
+      "internal_key": "wage_value_raw",
+      "question": "退職前6か月の賃金",
+      "field_id": "541e0cfe-1608-4773-a21f-652bd0bec4d4",
+      "kind": "number",
+      "field_id_aliases": [
+        "00dd99b6-a93f-43bb-bcbd-f7ba6128fcbc",
+        "a286b18a-29a7-40da-9e12-dd587067df9d"
+      ],
+      "question_aliases": [
+        "6か月分の合計額を入力してください",
+        "普段の1か月分のおおよその金額を入力してください"
+      ]
+    },
+    {
+      "internal_key": "wage_input_method",
+      "question": "退職前6か月の賃金の入力方法を選んでください",
+      "field_id": "a1509f23-1bfc-47c3-a1cb-6865ca099f3f",
+      "kind": "single",
+      "options": {
+        "7db6bb6a-cd6a-42ed-8bd4-1da2d732c0c1": "six_month_total",
+        "06b5457c-6c02-473b-840c-caf73599033f": "regular_month",
+        "f6ed070f-cadb-4cad-8a23-93fbbbda3e24": "unavailable"
+      },
+      "option_labels": {
+        "6か月分の合計額を入力する": "six_month_total",
+        "おおよその通常月の金額を入力する": "regular_month",
+        "通常月の金額を入力する": "regular_month",
+        "確認しない": "unavailable"
+      },
+      "question_aliases": [
+        "退職前6か月の賃金の入力方法を選んでください。賞与（ボーナス）は含めないでください。"
+      ]
+    },
+    {
+      "internal_key": "employment_insurance_duration",
+      "question": "雇用保険に加入して働いた期間",
+      "field_id": "18238c9c-3b3d-4f52-9af1-89ccf0a43020",
+      "kind": "single",
+      "options": {
+        "a7c662de-c0c1-4678-b84c-4c86398e5909": "under_6m",
+        "71513866-7b62-49b7-b4fd-fe3ccf464440": "6m_to_1y",
+        "eb3eee42-e1d4-41be-8539-83e074bdd075": "1_to_5y",
+        "1cc19c28-bdc9-4ebe-a068-2c85b73e17d6": "5_to_10y",
+        "61997f28-890f-4f55-a6b3-84a8913dc4b5": "10_to_20y",
+        "9b481b55-8144-4eb7-8297-d0af2cc34b1a": "20y_plus",
+        "4de9da70-4ff9-4b52-85ca-6e896002d71e": "unknown"
+      },
+      "option_labels": {
+        "6か月未満": "under_6m",
+        "6か月以上1年未満": "6m_to_1y",
+        "1年以上5年未満": "1_to_5y",
+        "5年以上10年未満": "5_to_10y",
+        "10年以上20年未満": "10_to_20y",
+        "20年以上": "20y_plus",
+        "分からない": "unknown"
+      }
+    },
+    {
+      "internal_key": "service_scope_consent",
+      "question": "確認事項",
+      "field_id": "890e6e05-b0a9-4ea4-b1cb-2313d168456c",
+      "kind": "multiple",
+      "options": {
+        "d6d593f6-fbad-473d-9161-9df767057f2a": "confirmed"
+      },
+      "question_aliases": [
+        "ご利用上の確認事項",
+        "確認事項"
+      ],
+      "option_labels": {
+        "回答内容をもとに、個別レポートを作成することに同意します。": "confirmed",
+        "回答内容をもとに、個別レポートを作成することに同意します": "confirmed",
+        "給付や離職理由の最終決定、申請代行、会社との交渉を行うサービスではないことを確認しました。": "confirmed",
+        "給付や離職理由の最終決定、申請代行、会社との交渉を行うサービスではないことを確認しました": "confirmed",
+        "回答内容をもとに、金額の概算と、退職前から失業手当の手続きまでの行動順が作成されることを確認しました。": "confirmed",
+        "入力した内容を使って、私専用のレポートを作ることに同意します": "confirmed",
+        "入力した内容を使って、私専用のレポートを作ることに同意します。": "confirmed",
+        "このサービスは、会社との交渉や手続きの代行ではないことを確認しました": "confirmed",
+        "このサービスは、会社との交渉や手続きの代行ではないことを確認しました。": "confirmed"
+      }
+    },
+    {
+      "internal_key": "birth_date",
+      "question": "生年月日",
+      "field_id": null,
+      "kind": "date"
+    },
+    {
+      "internal_key": "health_concern",
+      "question": "体調に不安はありますか",
+      "field_id": null,
+      "kind": "single",
+      "option_labels": {
+        "ある": "yes",
+        "ない": "no",
+        "分からない": "unknown"
+      }
+    },
+    {
+      "internal_key": "standard_monthly_remuneration",
+      "question": "標準報酬月額（円）",
+      "field_id": "1d47fe48-8ca9-4216-9b76-95665ef31293",
+      "kind": "number",
+      "field_id_aliases": [
+        "97e8d188-ea8e-47a5-bbb8-c8ca0dcb130a"
+      ],
+      "question_aliases": [
+        "標準報酬月額（円）給与明細の『標準報酬月額』の欄の金額です。分からなければ、おおよその金額でも進めます。",
+        "標準報酬月額"
+      ]
+    },
+    {
+      "internal_key": "wage_paid_days_6m",
+      "question": "直近6か月で、給料が出た日は合計でおよそ何日分ですか（日給・時給の方は特に正確に）",
+      "field_id": null,
+      "kind": "number",
+      "question_aliases": [
+        "ここ6か月で、給料が出た日は全部で何日ですか（おおよそで構いません。日給・時給の方は、働いた日数を数えてください）"
+      ]
+    },
+    {
+      "internal_key": "unable_30d_likely",
+      "question": "退職したあと、病気やけが・妊娠出産・介護などで、続けて30日以上は働けない期間がありそうですか",
+      "field_id": null,
+      "kind": "single",
+      "option_labels": {
+        "ありそう": "yes",
+        "なさそう": "no",
+        "分からない": "unknown"
+      },
+      "question_aliases": [
+        "退職したあと、病気やけが・出産・介護などで、30日以上つづけて働けない期間がありそうですか"
+      ]
+    },
+    {
+      "internal_key": "last_day_attendance",
+      "question": "退職する日に、挨拶や引き継ぎのために実際に出勤する予定はありますか休みの日や有給休暇の日は、出勤には入りません",
+      "field_id": null,
+      "kind": "single",
+      "option_labels": {
+        "ある": "attends",
+        "ない": "not_attend",
+        "まだ決めていない": "undecided",
+        "まだ決まっていない": "undecided"
+      },
+      "options": {
+        "e7837886-79d3-43f5-bf8d-27bd0a860775": "attends",
+        "559c8e3b-d369-4615-89ff-46371a9af21a": "not_attend",
+        "65ce16bd-f5fa-45fa-8914-7c6620454545": "undecided"
+      }
+    }
+  ]
+}

@@ -128,6 +128,11 @@ python3 "$ROOT/patch_report_mobile_20261221.py" "$RUNTIME"
 # Readability round 2: darker secondary text (2026-12-22).
 python3 "$ROOT/patch_report_contrast_20261222.py" "$RUNTIME"
 
+# Light (diagnosis) version: second form flow, light field map and the
+# one-screen light renderer. Falls back to full-version behaviour when
+# the light form is not configured.
+python3 "$ROOT/patch_light_version_20261224.py" "$RUNTIME"
+
 
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps

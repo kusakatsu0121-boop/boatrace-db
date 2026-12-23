@@ -235,6 +235,10 @@ export function createWebhookServer(options = {}) {
   const outputRoot = path.resolve(options.outputRoot ?? process.env.WORKFLOW_OUTPUT_ROOT ?? path.join(projectRoot, 'output', 'jobs'));
   const signingSecret = options.signingSecret ?? process.env.TALLY_SIGNING_SECRET;
   const expectedFormId = options.expectedFormId ?? process.env.TALLY_FORM_ID ?? 'QKyVpY';
+  // Light (diagnosis) form: a second Tally form feeding the same pipeline.
+  // Unset TALLY_LIGHT_FORM_ID keeps the original single-form behaviour.
+  const lightFormId = options.lightFormId ?? process.env.TALLY_LIGHT_FORM_ID ?? null;
+  const lightSigningSecret = options.lightSigningSecret ?? process.env.TALLY_SIGNING_SECRET_LIGHT ?? signingSecret;
   const allowUnsigned = options.allowUnsigned ?? process.env.ALLOW_UNSIGNED_WEBHOOKS === 'true';
   const launchWorker = options.launchWorker ?? true;
   const bodyLimit = options.bodyLimit ?? 2 * 1024 * 1024;
@@ -319,7 +323,8 @@ export function createWebhookServer(options = {}) {
 
       if (!allowUnsigned) {
         const received = req.headers['tally-signature'];
-        if (!signatureMatches(payload, Array.isArray(received) ? received[0] : received, signingSecret)) {
+        const secretForForm = (lightFormId && payload?.data?.formId === lightFormId) ? lightSigningSecret : signingSecret;
+        if (!signatureMatches(payload, Array.isArray(received) ? received[0] : received, secretForForm)) {
           sendJson(res, 401, { error: 'invalid_signature' });
           return;
         }
@@ -328,7 +333,7 @@ export function createWebhookServer(options = {}) {
         sendJson(res, 202, { status: 'ignored', reason: 'unsupported_event_type' });
         return;
       }
-      if (payload?.data?.formId !== expectedFormId) {
+      if (payload?.data?.formId !== expectedFormId && !(lightFormId && payload?.data?.formId === lightFormId)) {
         sendJson(res, 202, { status: 'ignored', reason: 'unexpected_form' });
         return;
       }
