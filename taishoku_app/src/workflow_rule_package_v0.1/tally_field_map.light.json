@@ -1,5 +1,5 @@
 {
-  "map_version": "light-1.0.0",
+  "map_version": "light-1.0.1",
   "form_id": "LIGHT_FORM_ID_UNSET",
   "form_url": "https://tally.so/r/QKyVpY",
   "form_title": "あなた専用・退職前後ワークフロー 個別レポート作成フォーム",
@@ -64,7 +64,11 @@
         "b3e064c3-8618-4d06-ad81-02d8dec6728d": "already_retired"
       },
       "option_labels": {
-        "分からない": "unknown"
+        "分からない": "unknown",
+        "まだ決まっていない": "not_decided",
+        "会社と相談中": "discussing",
+        "決まっている": "decided",
+        "すでに退職した": "already_retired"
       }
     },
     {
@@ -204,7 +208,8 @@
         "加入が途中で途切れている": "gap",
         "分からない": "unknown",
         "まだ分からない": "unknown",
-        "いいえ（途中で保険が変わった）": "under_1y"
+        "いいえ（途中で保険が変わった）": "under_1y",
+        "転職などで途中に空白がある": "gap"
       }
     },
     {
