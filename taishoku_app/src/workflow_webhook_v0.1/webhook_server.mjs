@@ -88,6 +88,100 @@ function safeId(value) {
     .slice(0, 80);
 }
 
+function loadJsonSafe(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+// Partial diagnosis (self-hosted form): the browser posts internal keys and
+// values; the server builds a Tally-shaped payload from the same light field
+// map the pipeline normalizes with, so labels and option ids always match by
+// construction. Spec lives in workflow_rule_package_v0.1/partial_topics.json.
+const partialLightMap = loadJsonSafe(path.join(projectRoot, 'workflow_rule_package_v0.1', 'tally_field_map.light.json'));
+const partialTopicsSpec = loadJsonSafe(path.join(projectRoot, 'workflow_rule_package_v0.1', 'partial_topics.json'));
+const PARTIAL_FORM_ID = 'PARTIAL_FORM';
+const PARTIAL_CORS_ORIGIN = 'https://kusakatsu0121-boop.github.io';
+
+function partialOptionList(entry) {
+  const labels = entry.option_labels || {};
+  const textByValue = {};
+  for (const [text, value] of Object.entries(labels)) {
+    if (!(value in textByValue)) textByValue[value] = text;
+  }
+  return Object.entries(entry.options || {}).map(([id, value]) => ({ id, text: textByValue[value] || String(value), value }));
+}
+
+function buildPartialPayload({ token, topic, answers }) {
+  if (!partialLightMap || !partialTopicsSpec) return { error: 'partial_not_configured' };
+  const spec = partialTopicsSpec.topics?.[topic];
+  if (!spec) return { error: 'unknown_topic' };
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return { error: 'invalid_answers' };
+  const allowed = new Set([...(spec.required || []), ...(spec.optional || [])]);
+  const byKey = new Map((partialLightMap.fields || []).map(f => [f.internal_key, f]));
+  for (const key of Object.keys(answers)) {
+    if (!allowed.has(key)) return { error: `unexpected_field:${key}` };
+    if (!byKey.has(key)) return { error: `unknown_field:${key}` };
+  }
+  for (const key of spec.required || []) {
+    const v = answers[key];
+    if (v === undefined || v === null || v === '') return { error: `missing_field:${key}` };
+  }
+  // Wage detail is required whenever the submitter chose to give wage amounts.
+  if (answers.wage_input_method && answers.wage_input_method !== 'unavailable') {
+    const w = answers.wage_value_raw;
+    if (typeof w !== 'number' || !(w > 0)) return { error: 'missing_field:wage_value_raw' };
+  }
+  const fields = [];
+  for (const [key, value] of Object.entries(answers)) {
+    const entry = byKey.get(key);
+    const base = { key: `question_${String(entry.field_id || key).slice(0, 6)}`, label: entry.question };
+    if (entry.kind === 'single') {
+      const options = partialOptionList(entry);
+      if (!options.some(o => o.value === value)) return { error: `invalid_value:${key}` };
+      const uuid = options.find(o => o.value === value).id;
+      fields.push({ ...base, type: 'MULTIPLE_CHOICE', value: [uuid], options: options.map(({ id, text }) => ({ id, text })) });
+    } else if (entry.kind === 'multiple') {
+      const options = partialOptionList(entry);
+      if (!Array.isArray(value) || !value.length || !value.every(v => options.some(o => o.value === v))) {
+        return { error: `invalid_value:${key}` };
+      }
+      const uuids = options.filter(o => value.includes(o.value)).map(o => o.id);
+      fields.push({ ...base, type: 'CHECKBOXES', value: uuids, options: options.map(({ id, text }) => ({ id, text })) });
+    } else if (entry.kind === 'number') {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100000000) {
+        return { error: `invalid_value:${key}` };
+      }
+      fields.push({ ...base, type: 'INPUT_NUMBER', value });
+    } else if (entry.kind === 'date') {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(new Date(value).getTime())) {
+        return { error: `invalid_value:${key}` };
+      }
+      fields.push({ ...base, type: 'INPUT_DATE', value });
+    } else {
+      if (typeof value !== 'string' || value.length > 50) return { error: `invalid_value:${key}` };
+      fields.push({ ...base, type: 'INPUT_TEXT', value });
+    }
+  }
+  const digest = crypto.createHash('sha256').update(token).digest('hex');
+  return {
+    payload: {
+      eventType: 'FORM_RESPONSE',
+      eventId: `partial-${digest.slice(0, 24)}`,
+      createdAt: new Date().toISOString(),
+      data: {
+        formId: PARTIAL_FORM_ID,
+        responseId: `P${digest.slice(0, 16)}`,
+        topic,
+        fields,
+        hiddenFields: { instant_token: token },
+      },
+    },
+  };
+}
+
 function eventId(payload, rawBody) {
   const candidate = safeId(payload?.eventId ?? payload?.event_id ?? payload?.data?.responseId ?? payload?.data?.submissionId);
   if (candidate) return candidate;
@@ -310,10 +404,20 @@ export function createWebhookServer(options = {}) {
               order by 1`,
             [lightFormId, expectedFormId],
           );
+          const partialTopics = await client.query(
+            `select manifest->>'topic' as topic,
+                    status,
+                    count(*)::int as jobs
+               from taishoku_jobs
+              where coalesce(manifest->>'form_kind', '') = 'partial'
+              group by 1, 2
+              order by 1, 2`,
+          );
           sendJson(res, 200, {
             generated_at: new Date().toISOString(),
             monthly: monthly.rows,
             amounts: amounts.rows,
+            partial_topics: partialTopics.rows,
           });
         } finally {
           await client.end();
@@ -358,6 +462,81 @@ export function createWebhookServer(options = {}) {
         console.error(JSON.stringify({ status: 'report_access_error', error: error.message || String(error), automatic_delivery: false }));
         if (instantEnabled) sendHtml(res, 202, processingPage());
         else sendJson(res, 404, { error: 'not_found' });
+      }
+      return;
+    }
+
+    if (url.pathname === '/webhooks/partial') {
+      const corsHeaders = {
+        'access-control-allow-origin': PARTIAL_CORS_ORIGIN,
+        'access-control-allow-methods': 'POST, OPTIONS',
+        'access-control-allow-headers': 'content-type',
+        vary: 'Origin',
+      };
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, corsHeaders);
+        res.end();
+        return;
+      }
+      if (req.method !== 'POST') {
+        sendJson(res, 404, { error: 'not_found' });
+        return;
+      }
+      const sendPartialJson = (status, body) => {
+        const encoded = Buffer.from(`${JSON.stringify(body)}\n`, 'utf8');
+        res.writeHead(status, {
+          'content-type': 'application/json; charset=utf-8',
+          'content-length': encoded.length,
+          'cache-control': 'no-store',
+          ...corsHeaders,
+        });
+        res.end(encoded);
+      };
+      try {
+        const rawBody = await readBody(req, bodyLimit);
+        let request;
+        try {
+          request = JSON.parse(rawBody.toString('utf8'));
+        } catch {
+          sendPartialJson(400, { error: 'invalid_json' });
+          return;
+        }
+        const token = String(request?.token || '');
+        if (!REPORT_TOKEN_RE.test(token)) {
+          sendPartialJson(400, { error: 'invalid_token' });
+          return;
+        }
+        const built = buildPartialPayload({ token, topic: String(request?.topic || ''), answers: request?.answers });
+        if (built.error) {
+          sendPartialJson(400, { error: built.error });
+          return;
+        }
+        const payload = built.payload;
+        const id = eventId(payload, rawBody);
+        const afterAccept = () => {
+          if (instantEnabled) startInstantFinalize(outputRoot, payload, token, id);
+          else startPersistence(outputRoot, id, payload);
+        };
+        if (eventExists(queueRoot, id)) {
+          sendPartialJson(200, { status: 'duplicate', event_id: id, automatic_delivery: false });
+          afterAccept();
+          return;
+        }
+        try {
+          enqueue(queueRoot, id, payload);
+        } catch (error) {
+          if (error.code === 'EEXIST') {
+            sendPartialJson(200, { status: 'duplicate', event_id: id, automatic_delivery: false });
+            afterAccept();
+            return;
+          }
+          throw error;
+        }
+        sendPartialJson(202, { status: 'accepted', event_id: id, automatic_delivery: false });
+        if (launchWorker) startWorker(queueRoot, outputRoot);
+        afterAccept();
+      } catch (error) {
+        sendPartialJson(error.statusCode || 500, { error: error.message || 'internal_error' });
       }
       return;
     }

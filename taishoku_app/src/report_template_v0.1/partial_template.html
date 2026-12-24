@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>退職の部分診断結果（{{topic_title}}）</title>
+  <style>
+    :root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f7fb;color:#18202a}
+    main{max-width:680px;margin:0 auto;padding:24px 16px 40px}
+    section{background:#fff;border:1px solid #e5e9ef;border-radius:18px;padding:20px;margin-bottom:14px}
+    h1{font-size:24px;line-height:1.4;margin:0 0 8px}
+    h2{font-size:19px;line-height:1.4;margin:0 0 10px}
+    p,li{font-size:16px;line-height:1.75}
+    ul{margin:0;padding-left:1.2em}
+    .meta{display:block;font-size:14px;color:#46515e}
+    .warning{border-color:#e8b4b4;background:#fff7f7}
+    .foot{font-size:13px;color:#46515e}
+  </style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>{{display_name}}さんの診断結果（{{topic_title}}）</h1>
+    <p>受付番号 {{reference_id}}。これは「{{topic_title}}」だけに絞った部分診断です。聞かれた項目だけで判定しているため、他の部分については何も判定していません。金額はすべて目安で、最終的な受給可否は窓口（ハローワーク・健康保険）が判断します。</p>
+  </section>
+
+  {{sections}}
+
+  <section>
+    <h2>他の部分も知りたい方へ</h2>
+    <p>別の部分だけの診断もできます。全体をまとめて確認したい場合は、ライト版（結果1画面）か完全版（詳しい計算と時系列リスト）を使ってください。</p>
+    <p class="foot">出典：厚生労働省・ハローワーク・協会けんぽ等の公式案内をもとに作成（確認日 {{generated_date}}）。作り手：人事実務15年・社会保険労務士試験合格（登録社労士ではありません）。個別相談・申請代行は行いません。</p>
+  </section>
+</main>
+</body>
+</html>

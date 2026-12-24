@@ -133,6 +133,10 @@ python3 "$ROOT/patch_report_contrast_20261222.py" "$RUNTIME"
 # the light form is not configured.
 python3 "$ROOT/patch_light_version_20261224.py" "$RUNTIME"
 
+# Partial diagnosis: synthetic PARTIAL_FORM payloads use the light map and a
+# topic-filtered renderer; full and light flows are unchanged.
+python3 "$ROOT/patch_partial_version_20261224.py" "$RUNTIME"
+
 
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
