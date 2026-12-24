@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>部分診断｜退職前チェック</title>
+<style>
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#18202a}
+main{max-width:680px;margin:0 auto;padding:28px 18px 48px}
+.hero{background:#fff;border:1px solid #e5e9ef;border-radius:22px;padding:28px 22px;box-shadow:0 12px 36px rgba(20,35,55,.07)}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef3ff;font-size:13px;font-weight:700;margin-bottom:12px}
+h1{font-size:26px;line-height:1.35;margin:0 0 12px}
+.lead{font-size:16px;line-height:1.8;color:#46515e;margin:0}
+section{margin-top:18px;background:#fff;border:1px solid #e5e9ef;border-radius:18px;padding:20px}
+h2{font-size:18px;margin:0 0 10px}
+.topics{display:grid;gap:10px}
+.topic{width:100%;text-align:left;border:1px solid #dbe2ec;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:700;background:#fff;cursor:pointer}
+.topic.sel{background:#16263a;color:#fff;border-color:#16263a}
+.field{margin:16px 0}
+.field label.q{display:block;font-size:15px;font-weight:700;line-height:1.6;margin-bottom:8px}
+.req{color:#b3261e;font-size:12px;font-weight:700;margin-left:6px}
+.opt{color:#687382;font-size:12px;margin-left:6px}
+select,input[type=text],input[type=number],input[type=date]{width:100%;padding:12px;border:1px solid #c9d2dd;border-radius:10px;font-size:16px;background:#fff}
+.consent{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;line-height:1.7}
+button.submit{width:100%;border:0;border-radius:14px;padding:17px 18px;font-size:17px;font-weight:800;background:#16263a;color:#fff;cursor:pointer;margin-top:8px}
+button.submit:disabled{opacity:.65;cursor:wait}
+.err{display:none;background:#fff1f1;border:1px solid #e8b4b4;color:#7a1f1f;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;margin-top:14px}
+.sub{font-size:13px;color:#687382;line-height:1.7}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div class="badge">無料・部分診断</div>
+    <h1>知りたい部分だけ、診断できます</h1>
+    <p class="lead">全部の質問に答えなくて大丈夫です。下から知りたい部分を1つ選ぶと、その部分に必要な質問だけが出ます。分からない項目は飛ばして大丈夫です。結果も、その部分に関わることだけを1画面で出します。</p>
+  </div>
+
+  <section>
+    <h2>知りたいことはどれですか</h2>
+    <div class="topics" id="topics"></div>
+  </section>
+
+  <section id="formSection" class="hidden">
+    <h2 id="formTitle"></h2>
+    <div id="fields"></div>
+    <div class="field">
+      <label class="q">確認事項</label>
+      <label class="consent"><input type="checkbox" id="consent1"> <span>入力した内容を使って、私専用のレポートを作ることに同意します</span></label>
+      <label class="consent"><input type="checkbox" id="consent2"> <span>このサービスは、会社との交渉や手続きの代行ではないことを確認しました</span></label>
+    </div>
+    <button class="submit" id="submitBtn">この内容で診断する</button>
+    <div class="err" id="errBox"></div>
+    <p class="sub">金額はすべて目安です。最終的な受給可否は窓口（ハローワーク・健康保険）が判断します。入力した内容はレポート作成だけに使います。</p>
+  </section>
+</main>
+<script>
+const META = {"display_name": {"q": "レポートに表示するニックネーム", "kind": "text"}, "employment_status": {"q": "現在の状態に最も近いもの", "kind": "single", "labels": {"working": "出勤して働いている", "working_with_health_concern": "体調に不安があるが勤務中", "on_leave": "休職中で出勤していない", "using_paid_leave": "有給休暇を消化中で出勤していない", "absent_long_term": "欠勤が続いている", "exit_date_fixed_employed": "退職日が決まっている（出勤していない）", "retired": "すでに退職した", "unknown": "自分でも整理できていない"}}, "exit_date_status": {"q": "退職日は決まっていますか", "kind": "single", "labels": {"not_decided": "まだ決まっていない", "discussing": "会社と相談中", "decided": "決まっている", "already_retired": "すでに退職した", "unknown": "分からない"}}, "exit_date": {"q": "退職日", "kind": "date"}, "main_exit_reason": {"q": "退職する一番大きな理由", "kind": "single", "labels": {"health": "体調不良", "long_hours": "長時間労働・仕事量", "harassment": "ハラスメント・職場環境", "relationships": "人間関係", "conditions_mismatch": "採用時の説明と実際の労働条件が違う", "pay_treatment": "給与・待遇", "dismissal_nonrenewal_encouragement": "解雇・雇止め・退職勧奨", "care_family": "育児・介護・家庭事情", "commute_relocation": "通勤・転居", "career_work": "キャリア・仕事内容", "retirement_age": "定年退職", "continued_employment_end": "継続雇用（再雇用）期間の終了", "other": "その他", "unknown": "まだ整理できていない"}}, "can_start_new_job": {"q": "体調などを考えると、次の仕事は始められそうですか？", "kind": "single", "labels": {"now": "始められそう", "difficult": "しばらくは難しそう", "next_job_decided": "すでに次の仕事が決まっている", "unknown": "まだ分からない"}}, "health_insurance_type": {"q": "いま入っている健康保険はどれですか", "kind": "single", "labels": {"kyokai_kenpo": "協会けんぽ", "health_insurance_association": "健康保険組合", "mutual_aid": "共済組合", "national_health_insurance": "国民健康保険", "unknown": "分からない"}}, "insured_period_before_exit": {"q": "退職する日までに、今の会社の健康保険に入っていた期間は、続けて1年以上ありますか", "kind": "single", "labels": {"1y_plus": "1年以上", "under_1y": "1年未満", "gap": "転職などで途中に空白がある", "unknown": "分からない"}}, "wage_input_method": {"q": "退職前6か月の賃金の入力方法", "kind": "single", "labels": {"six_month_total": "6か月分の合計額を入力する", "regular_month": "おおよその通常月の金額を入力する", "unavailable": "確認しない"}}, "wage_value_raw": {"q": "賃金の金額（円）", "kind": "number"}, "wage_paid_days_6m": {"q": "ここ6か月で、給料が出た日は全部で何日ですか（おおよそで構いません）", "kind": "number"}, "employment_insurance_duration": {"q": "雇用保険に入っていた期間", "kind": "single", "labels": {"under_6m": "6か月未満", "6m_to_1y": "6か月以上1年未満", "1_to_5y": "1年以上5年未満", "5_to_10y": "5年以上10年未満", "10_to_20y": "10年以上20年未満", "20y_plus": "20年以上", "unknown": "分からない"}}, "birth_date": {"q": "生年月日（例：1990-01-01）", "kind": "text"}, "health_concern": {"q": "体調に不安はありますか", "kind": "single", "labels": {"yes": "ある", "no": "ない", "unknown": "分からない"}}, "standard_monthly_remuneration": {"q": "標準報酬月額（円）※給与明細の『標準報酬月額』の欄。分からなければ空欄で構いません", "kind": "number"}, "unable_30d_likely": {"q": "退職したあと、病気やけがなどで、続けて30日以上働けない期間がありそうですか", "kind": "single", "labels": {"yes": "ありそう", "no": "なさそう", "unknown": "分からない"}}, "last_day_attendance": {"q": "退職する日に、挨拶や引き継ぎのために実際に出勤する予定はありますか（休みの日や有給の日は出勤に入りません）", "kind": "single", "labels": {"attends": "ある", "not_attend": "ない", "undecided": "まだ決まっていない"}}};
+const TOPICS = {"amount": {"optional": ["exit_date", "wage_value_raw", "wage_paid_days_6m", "standard_monthly_remuneration", "last_day_attendance", "unable_30d_likely", "main_exit_reason"], "required": ["display_name", "employment_status", "birth_date", "employment_insurance_duration", "wage_input_method", "health_concern", "health_insurance_type", "insured_period_before_exit", "exit_date_status", "can_start_new_job", "service_scope_consent"], "title": "手当の金額だけ"}, "deadlines": {"optional": ["exit_date", "can_start_new_job"], "required": ["display_name", "employment_status", "exit_date_status", "health_insurance_type", "insured_period_before_exit", "health_concern", "unable_30d_likely", "last_day_attendance", "service_scope_consent"], "title": "期限だけ"}, "ei": {"optional": ["exit_date", "wage_value_raw", "wage_paid_days_6m", "main_exit_reason"], "required": ["display_name", "employment_status", "birth_date", "employment_insurance_duration", "wage_input_method", "exit_date_status", "can_start_new_job", "service_scope_consent"], "title": "基本手当（失業給付）だけ"}, "insurance": {"optional": ["exit_date"], "required": ["display_name", "employment_status", "exit_date_status", "health_insurance_type", "insured_period_before_exit", "service_scope_consent"], "title": "保険の選び方だけ（任意継続と国保）"}, "sho": {"optional": ["exit_date", "standard_monthly_remuneration", "main_exit_reason"], "required": ["display_name", "employment_status", "health_concern", "health_insurance_type", "insured_period_before_exit", "exit_date_status", "last_day_attendance", "unable_30d_likely", "can_start_new_job", "service_scope_consent"], "title": "傷病手当金だけ"}};
+const API = 'https://taishoku-workflow-production-free.onrender.com';
+let currentTopic = null;
+
+const topicsEl = document.getElementById('topics');
+Object.entries(TOPICS).forEach(([key, t]) => {
+  const b = document.createElement('button');
+  b.className = 'topic'; b.textContent = t.title; b.dataset.topic = key;
+  b.onclick = () => selectTopic(key);
+  topicsEl.appendChild(b);
+});
+
+function fieldHtml(key, required) {
+  const m = META[key];
+  const tag = required ? '<span class="req">必須</span>' : '<span class="opt">任意</span>';
+  let input = '';
+  if (m.kind === 'single') {
+    input = `<select id="f_${key}"><option value="">選んでください</option>` +
+      Object.entries(m.labels).map(([v, l]) => `<option value="${v}">${l}</option>`).join('') + '</select>';
+  } else if (m.kind === 'number') {
+    input = `<input type="number" id="f_${key}" inputmode="numeric" min="0">`;
+  } else if (m.kind === 'date') {
+    input = `<input type="date" id="f_${key}">`;
+  } else {
+    input = `<input type="text" id="f_${key}">`;
+  }
+  return `<div class="field" id="wrap_${key}"><label class="q">${m.q}${tag}</label>${input}</div>`;
+}
+
+function selectTopic(key) {
+  currentTopic = key;
+  document.querySelectorAll('.topic').forEach(b => b.classList.toggle('sel', b.dataset.topic === key));
+  const t = TOPICS[key];
+  document.getElementById('formTitle').textContent = t.title;
+  const req = t.required.filter(k => k !== 'service_scope_consent');
+  const opt = t.optional || [];
+  document.getElementById('fields').innerHTML =
+    req.map(k => fieldHtml(k, false)).join('') + opt.map(k => fieldHtml(k, false)).join('');
+  const method = document.getElementById('f_wage_input_method');
+  if (method) {
+    const sync = () => {
+      const off = method.value === 'unavailable' || method.value === '';
+      ['wage_value_raw', 'wage_paid_days_6m'].forEach(k => {
+        const w = document.getElementById('wrap_' + k);
+        if (w) w.style.display = off ? 'none' : '';
+      });
+    };
+    method.addEventListener('change', sync); sync();
+  }
+  document.getElementById('formSection').classList.remove('hidden');
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('formSection').scrollIntoView({behavior: 'smooth'});
+}
+
+function showError(msg) {
+  const e = document.getElementById('errBox');
+  e.textContent = msg; e.style.display = 'block';
+}
+
+document.getElementById('submitBtn').onclick = async () => {
+  if (!currentTopic) return;
+  const t = TOPICS[currentTopic];
+  const answers = {};
+  const keys = [...t.required.filter(k => k !== 'service_scope_consent'), ...(t.optional || [])];
+  for (const k of keys) {
+    const el = document.getElementById('f_' + k);
+    if (!el) continue;
+    const wrap = document.getElementById('wrap_' + k);
+    if (wrap && wrap.style.display === 'none') continue;
+    let v = el.value;
+    if (META[k].kind === 'number') v = v === '' ? '' : Number(v);
+    if (v !== '' && v !== null && v !== undefined) answers[k] = v;
+  }
+  // 分からない項目は飛ばして大丈夫です。足りない部分は結果に「情報が足りないので出せません」と出ます。
+  if (answers.wage_input_method && answers.wage_input_method !== 'unavailable' && !('wage_value_raw' in answers)) {
+    delete answers.wage_input_method;
+  }
+  if (!document.getElementById('consent1').checked || !document.getElementById('consent2').checked) {
+    showError('確認事項の2つにチェックを入れてください'); return;
+  }
+  answers.service_scope_consent = ['confirmed'];
+  const buf = new Uint8Array(32);
+  crypto.getRandomValues(buf);
+  const token = btoa(String.fromCharCode(...buf)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '診断しています…';
+  try {
+    const res = await fetch(API + '/webhooks/partial', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({token, topic: currentTopic, answers}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status !== 202 && res.status !== 200) throw new Error(data.error || '送信に失敗しました');
+    location.href = API + '/r/' + token;
+  } catch (err) {
+    btn.disabled = false; btn.textContent = 'この内容で診断する';
+    showError('うまく送信できませんでした。通信環境を確認して、もう一度お試しください。');
+  }
+};
+</script>
+</body>
+</html>
