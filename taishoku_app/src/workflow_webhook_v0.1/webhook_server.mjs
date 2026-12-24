@@ -269,6 +269,62 @@ export function createWebhookServer(options = {}) {
       return;
     }
 
+    if (req.method === 'GET' && url.pathname === '/internal/stats') {
+      const statsToken = process.env.STATS_TOKEN || null;
+      if (!statsToken || !persistenceConfigured) {
+        sendJson(res, 404, { error: 'not_found' });
+        return;
+      }
+      const provided = req.headers['x-stats-token'] || url.searchParams.get('token') || '';
+      const expected = Buffer.from(statsToken);
+      const given = Buffer.from(String(provided));
+      if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
+        sendJson(res, 403, { error: 'forbidden' });
+        return;
+      }
+      try {
+        const { default: pg } = await import('pg');
+        const connectionString = process.env.DATABASE_URL;
+        const needsSsl = /sslmode=(require|verify-ca|verify-full)/i.test(connectionString) || /neon\.tech/i.test(connectionString);
+        const client = new pg.Client({ connectionString, ssl: needsSsl ? { rejectUnauthorized: false } : undefined });
+        await client.connect();
+        try {
+          const kindExpr = `coalesce(manifest->>'form_kind', case when source_payload->'data'->>'formId' = $1 then 'light' when source_payload->'data'->>'formId' = $2 then 'full' else 'unknown' end)`;
+          const monthly = await client.query(
+            `select to_char(persisted_at at time zone 'Asia/Tokyo', 'YYYY-MM') as month,
+                    ${kindExpr} as form_kind,
+                    status,
+                    count(*)::int as jobs
+               from taishoku_jobs
+              group by 1, 2, 3
+              order by 1 desc, 2, 3`,
+            [lightFormId, expectedFormId],
+          );
+          const amounts = await client.query(
+            `select ${kindExpr} as form_kind,
+                    count(*)::int as jobs,
+                    count(*) filter (where (evaluation->'employment_insurance'->>'benefit_daily_yen') is not null)::int as ei_amount_shown,
+                    count(*) filter (where (evaluation->'sickness_allowance'->'amount'->>'daily_yen') is not null)::int as sho_amount_shown
+               from taishoku_jobs
+              group by 1
+              order by 1`,
+            [lightFormId, expectedFormId],
+          );
+          sendJson(res, 200, {
+            generated_at: new Date().toISOString(),
+            monthly: monthly.rows,
+            amounts: amounts.rows,
+          });
+        } finally {
+          await client.end();
+        }
+      } catch (error) {
+        console.error(JSON.stringify({ status: 'stats_error', error: error.message || String(error) }));
+        sendJson(res, 500, { error: 'stats_failed' });
+      }
+      return;
+    }
+
     if (req.method === 'GET' && url.pathname === '/start' && instantEnabled) {
       const token = crypto.randomBytes(32).toString('base64url');
       const target = new URL(tallyPublicUrl);
