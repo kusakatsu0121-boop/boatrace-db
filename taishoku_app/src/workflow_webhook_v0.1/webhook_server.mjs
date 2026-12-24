@@ -125,14 +125,18 @@ function buildPartialPayload({ token, topic, answers }) {
     if (!allowed.has(key)) return { error: `unexpected_field:${key}` };
     if (!byKey.has(key)) return { error: `unknown_field:${key}` };
   }
-  for (const key of spec.required || []) {
-    const v = answers[key];
-    if (v === undefined || v === null || v === '') return { error: `missing_field:${key}` };
+  // No-stop policy (2026-12-24): the topic 'required' lists only decide which questions
+  // the form shows. The single hard requirement is consent; every other field may be
+  // skipped and is reported as missing inside the report instead of stopping generation.
+  if (!Array.isArray(answers.service_scope_consent) || !answers.service_scope_consent.includes('confirmed')) {
+    return { error: 'consent_required' };
   }
-  // Wage detail is required whenever the submitter chose to give wage amounts.
+  if (!answers.display_name) answers.display_name = 'ゲスト';
+  // If a wage method was chosen but no amount came with it, treat wages as unconfirmed
+  // (amounts are then reported as not computable rather than blocking the submission).
   if (answers.wage_input_method && answers.wage_input_method !== 'unavailable') {
     const w = answers.wage_value_raw;
-    if (typeof w !== 'number' || !(w > 0)) return { error: 'missing_field:wage_value_raw' };
+    if (typeof w !== 'number' || !(w > 0)) delete answers.wage_input_method;
   }
   const fields = [];
   for (const [key, value] of Object.entries(answers)) {
