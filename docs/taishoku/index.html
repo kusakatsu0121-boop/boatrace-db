@@ -16,6 +16,8 @@ h1{font-size:29px;line-height:1.35;margin:0 0 14px}
 .lead{font-size:17px;line-height:1.8;color:#46515e;margin:0 0 22px}
 button{width:100%;border:0;border-radius:14px;padding:17px 18px;font-size:17px;font-weight:800;background:#16263a;color:#fff;cursor:pointer}
 button:disabled{opacity:.65;cursor:wait}
+.sub-btn{margin-top:12px;background:#eef3ff;color:#16263a;border:1px solid #c9d4e4}
+.link-btn{display:block;text-align:center;border-radius:14px;padding:17px 18px;font-size:17px;font-weight:800;text-decoration:none}
 .sub{font-size:13px;color:#687382;line-height:1.7;margin:13px 2px 0}
 section{margin-top:18px;background:#fff;border:1px solid #e5e9ef;border-radius:18px;padding:20px}
 h2{font-size:18px;margin:0 0 10px}
@@ -33,6 +35,17 @@ small{color:#6c7682;line-height:1.65}
     <button id="start">無料で試す</button>
     <p class="sub">利用料金はかかりません。給付の受給可否や確定額を保証するサービスではありません。</p>
   </div>
+
+  <section>
+    <h2>軽く知りたい・部分だけ知りたい方へ</h2>
+    <ul>
+      <li><strong>ライト版（結果1画面）</strong>：質問は少なめで、まずやること・聞く先・期限・金額の目安・間違えると大変なことを1画面で確認できます。</li>
+      <li><strong>部分診断</strong>：傷病手当金だけ／基本手当だけ／金額だけ／期限だけ／保険の選び方だけ、知りたい部分だけを診断できます。</li>
+    </ul>
+    <button id="start-light" class="sub-btn">ライト版で診断する（無料）</button>
+    <a class="sub-btn link-btn" href="partial.html">部分診断はこちら（無料）</a>
+    <p class="sub">どちらも無料です。分からない項目は飛ばしても進められます。</p>
+  </section>
 
   <section>
     <h2>できること</h2>
@@ -56,19 +69,24 @@ function makeToken(){
   for(const b of bytes) binary+=String.fromCharCode(b);
   return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-document.getElementById('start').addEventListener('click',()=>{
-  const btn=document.getElementById('start');
+function startForm(btn,formUrl){
   btn.disabled=true;
   btn.textContent='フォームを開いています…';
   const token=makeToken();
   try{ sessionStorage.setItem('taishoku_instant_token',token); localStorage.setItem('taishoku_instant_token',token); }catch(_e){}
-  const target=new URL('https://tally.so/r/QKyVpY');
+  const target=new URL(formUrl);
   target.searchParams.set('instant_token',token);
   const here=new URL(location.href);
   for(const [k,v] of here.searchParams){
     if(k!=='instant_token') target.searchParams.append(k,v);
   }
   location.href=target.toString();
+}
+document.getElementById('start').addEventListener('click',()=>{
+  startForm(document.getElementById('start'),'https://tally.so/r/QKyVpY');
+});
+document.getElementById('start-light').addEventListener('click',()=>{
+  startForm(document.getElementById('start-light'),'https://tally.so/r/dbP8jr');
 });
 </script>
 </body>
