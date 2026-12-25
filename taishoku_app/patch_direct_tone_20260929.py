@@ -63,7 +63,7 @@ repls = [
  '分かったことが増えたら、必要に応じてもう一度進めてください。','web final'),
 ('<title>回答を整理しています</title>','<title>必要な内容を整理しています</title>','processing title'),
 ('<body><main><div class="card"><div class="dot"></div><h1>回答を受け付けました</h1><p>いま、回答内容を整理しています。結果が出るまでこのままお待ちください。確認が必要な場合は、分からない点と次に確認することを表示します。</p></div></main></body>',
- '<body><main><div class="card"><div class="dot"></div><h1>送信できました</h1><p>いま、必要な手続きと確認先を整理しています。このままお待ちください。分からないところがあれば、次に確認することをそのまま表示します。</p></div></main></body>','processing body'),
+ '<body><main><div class="card"><div class="dot"></div><h1>送信できました</h1><p>いま、必要な手続きと確認先を整理しています。通常は30秒〜1分ほどで結果が出ます。このままお待ちください。分からないところがあれば、次に確認することをそのまま表示します。</p><div class="bar"><i></i></div><p class="sub">このページのアドレスを保存しておくと、途中で閉じてしまっても、あとから結果を開き直せます。</p></div></main></body>','processing body'),
 ]
 for old,new,label in repls:
     replace_once(web,old,new,label)

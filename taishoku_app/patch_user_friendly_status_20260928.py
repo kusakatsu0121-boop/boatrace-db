@@ -28,6 +28,10 @@ main{max-width:560px;margin:10vh auto;padding:24px 18px}
 .dot{width:14px;height:14px;border-radius:50%;background:#16263a;animation:p 1.2s ease-in-out infinite;margin-bottom:18px}
 @keyframes p{50%{opacity:.25;transform:scale(.8)}}
 h1{font-size:24px;margin:0 0 12px}p{line-height:1.8;margin:0;color:#4f5a67}
+.bar{height:6px;background:#e8ecf1;border-radius:99px;overflow:hidden;margin:20px 0 4px}
+.bar i{display:block;height:100%;width:40%;background:#16263a;border-radius:99px;animation:b 1.6s ease-in-out infinite}
+@keyframes b{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.sub{font-size:13px;color:#687382;margin-top:14px}
 </style>
 </head>
 <body><main><div class="card"><div class="dot"></div><h1>回答を受け付けました</h1><p>いま、回答内容を整理しています。結果が出るまでこのままお待ちください。確認が必要な場合は、分からない点と次に確認することを表示します。</p></div></main></body>
