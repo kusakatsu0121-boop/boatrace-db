@@ -186,6 +186,84 @@ function buildPartialPayload({ token, topic, answers }) {
   };
 }
 
+
+// Paid-report purchase-intent measurement (2026-12-25).
+// Clicks on the announcement block in light/partial result pages are recorded
+// in taishoku_paid_interest (kind only) and feature choices as a second row.
+async function recordPaidInterest(kind, choice) {
+  if (!process.env.DATABASE_URL) return;
+  try {
+    const { default: pg } = await import('pg');
+    const connectionString = process.env.DATABASE_URL;
+    const needsSsl = /sslmode=(require|verify-ca|verify-full)/i.test(connectionString) || /neon\.tech/i.test(connectionString);
+    const client = new pg.Client({ connectionString, ssl: needsSsl ? { rejectUnauthorized: false } : undefined });
+    await client.connect();
+    try {
+      await client.query(`create table if not exists taishoku_paid_interest (
+        id bigserial primary key,
+        kind text not null,
+        choice text,
+        created_at timestamptz not null default now()
+      )`);
+      await client.query('insert into taishoku_paid_interest (kind, choice) values ($1, $2)', [kind, choice]);
+    } finally {
+      await client.end();
+    }
+  } catch (error) {
+    console.error(JSON.stringify({ status: 'paid_interest_record_error', error: error.message || String(error) }));
+  }
+}
+
+function paidPageShell(title, bodyHtml) {
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${title}</title>
+<style>
+body{margin:0;background:#f5f7fb;color:#18202a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 18px 48px}
+section{background:#fff;border:1px solid #e5e9ef;border-radius:18px;padding:22px}
+h1{font-size:22px;line-height:1.45;margin:0 0 12px}
+p,li{font-size:16px;line-height:1.8}
+a.choice{display:block;margin:10px 0;padding:15px 16px;border:1px solid #c9d4e4;border-radius:12px;color:#16263a;font-weight:700;text-decoration:none;background:#eef3ff}
+.foot{font-size:13px;color:#687382}
+</style>
+</head>
+<body>
+<main>
+<section>
+${bodyHtml}
+</section>
+</main>
+</body>
+</html>`;
+}
+
+function paidInterestPage(kind) {
+  const choices = [
+    ['timeline', '週ごとの行動表（時系列）'],
+    ['compare', 'シナリオ比較（退職日をずらした場合など）'],
+    ['docs', '書類チェック'],
+    ['calendar', '期限カレンダー・保存版PDF'],
+  ];
+  const links = choices.map(([value, label]) =>
+    `<a class="choice" href="/i/paid-choice?k=${encodeURIComponent(kind)}&c=${value}">${label}</a>`).join('\n');
+  return paidPageShell('有料版は準備中です', `
+<h1>ありがとうございます。有料版はまだ準備中です</h1>
+<p>販売を始めるかどうかは、この反応の数を見て決めます。よければ、いちばん欲しいものを1つ選んでください。</p>
+${links}
+<p class="foot">選ばなくても大丈夫です。このページを閉じても、診断結果はそのまま見られます。</p>`);
+}
+
+function paidChoiceDonePage() {
+  return paidPageShell('受け取りました', `
+<h1>受け取りました</h1>
+<p>ありがとうございます。いただいた反応は、販売するかどうか・何から作るかの判断に使います。</p>
+<p class="foot">このページは閉じて大丈夫です。</p>`);
+}
+
 function eventId(payload, rawBody) {
   const candidate = safeId(payload?.eventId ?? payload?.event_id ?? payload?.data?.responseId ?? payload?.data?.submissionId);
   if (candidate) return candidate;
@@ -417,11 +495,24 @@ export function createWebhookServer(options = {}) {
               group by 1, 2
               order by 1, 2`,
           );
+          let paidInterest = [];
+          try {
+            const paid = await client.query(
+              `select kind, choice, count(*)::int as clicks
+                 from taishoku_paid_interest
+                group by 1, 2
+                order by 1, 2`,
+            );
+            paidInterest = paid.rows;
+          } catch (_paidError) {
+            paidInterest = [];
+          }
           sendJson(res, 200, {
             generated_at: new Date().toISOString(),
             monthly: monthly.rows,
             amounts: amounts.rows,
             partial_topics: partialTopics.rows,
+            paid_interest: paidInterest,
           });
         } finally {
           await client.end();
@@ -429,6 +520,24 @@ export function createWebhookServer(options = {}) {
       } catch (error) {
         console.error(JSON.stringify({ status: 'stats_error', error: error.message || String(error) }));
         sendJson(res, 500, { error: 'stats_failed' });
+      }
+      return;
+    }
+
+
+    if (req.method === 'GET' && (url.pathname === '/i/paid-interest' || url.pathname === '/i/paid-choice')) {
+      const kindRaw = String(url.searchParams.get('k') || '');
+      const kind = kindRaw === 'partial' ? 'partial' : 'light';
+      if (url.pathname === '/i/paid-interest') {
+        await recordPaidInterest(kind, null);
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        res.end(paidInterestPage(kind));
+      } else {
+        const choiceRaw = String(url.searchParams.get('c') || '');
+        const choice = ['timeline', 'compare', 'docs', 'calendar'].includes(choiceRaw) ? choiceRaw : 'unknown';
+        await recordPaidInterest(kind, choice);
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        res.end(paidChoiceDonePage());
       }
       return;
     }
