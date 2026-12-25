@@ -21,9 +21,9 @@ p{font-size:16px;line-height:1.8;color:#4f5a67;margin:0}
 <body>
 <main>
   <div class="card">
-    <div class="dot"></div>
-    <h1>送信できました</h1>
-    <p>いま、必要な手続きと確認先を整理しています。この画面のままで大丈夫です。</p>
+    <div class="dot" id="dot"></div>
+    <h1 id="title">送信できました</h1>
+    <p id="lead">いま、必要な手続きと確認先を整理しています。通常は30秒〜1分ほどで結果が表示されます。この画面のままで大丈夫です。</p>
     <p class="note" id="note">準備ができたら、自動で結果画面へ移動します。</p>
   </div>
 </main>
@@ -43,7 +43,10 @@ if(valid){
 }
 
 if(!valid){
-  note.textContent='専用番号を確認できませんでした。最初のページからもう一度お試しください。';
+  document.getElementById('title').textContent='確認できませんでした';
+  document.getElementById('dot').style.display='none';
+  document.getElementById('lead').textContent='専用番号が見つからなかったため、結果画面へ進めませんでした。お手数ですが、最初のページからもう一度お試しください。';
+  note.innerHTML='<a href="index.html">最初のページへ戻る</a>';
 }else{
   const base='https://taishoku-workflow-production-free.onrender.com';
   const report=base+'/r/'+encodeURIComponent(token);

@@ -24,14 +24,20 @@ h2{font-size:18px;margin:0 0 10px}
 ul{padding-left:1.25rem;margin:0}
 li{margin:.55rem 0;line-height:1.65}
 small{color:#6c7682;line-height:1.65}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.chip{padding:7px 12px;border-radius:999px;background:#eef3ff;border:1px solid #c9d4e4;font-size:13px;font-weight:700;color:#16263a}
+.sample-amount{font-size:26px;font-weight:800;color:#16263a}
+.sample li{margin:.4rem 0}
+footer{margin-top:18px;padding:4px 4px 0;font-size:13px;color:#687382;line-height:1.7}
 </style>
 </head>
 <body>
 <main>
   <div class="hero">
-    <div class="badge">無料・試験運用中</div>
+    <div class="badge">無料・登録不要</div>
     <h1>退職前後、何からやるかを整理します</h1>
     <p class="lead">いくつか質問に答えると、退職前後に確認することや行動の順番を整理します。分からない項目は「分からない」のままでも進められます。</p>
+    <div class="chips"><span class="chip">約3分</span><span class="chip">登録不要</span><span class="chip">無料</span><span class="chip">分からない項目は飛ばせます</span></div>
     <button id="start">無料で試す</button>
     <p class="sub">利用料金はかかりません。給付の受給可否や確定額を保証するサービスではありません。</p>
   </div>
@@ -57,9 +63,21 @@ small{color:#6c7682;line-height:1.65}
   </section>
 
   <section>
+    <h2>結果のイメージ（サンプル）</h2>
+    <ul class="sample">
+      <li>もらえる可能性がある金額：<span class="sample-amount">約578,250円</span>（失業手当・日額約6,425円 × 90日の目安）</li>
+      <li>いつまでに：2026年4月14日まで（国民健康保険・国民年金）／4月20日まで（任意継続）</li>
+      <li>まずやること・聞く先・間違えると大変なことまで、結果1画面に出ます</li>
+    </ul>
+    <small>上の数字はサンプルです。実際の結果は、答えた内容から計算した目安が出ます。</small>
+  </section>
+
+  <section>
     <h2>入力前に</h2>
     <small>氏名・住所・口座番号など、レポート作成に不要な個人情報は入力しないでください。書類添付は任意です。</small>
   </section>
+
+  <footer>出典：厚生労働省・ハローワーク・協会けんぽ等の公式案内をもとに作成（確認日 2026-12-25）。作り手：人事実務15年・社会保険労務士試験合格（登録社労士ではありません）。個別相談・申請代行は行いません。</footer>
 </main>
 <script>
 function makeToken(){
