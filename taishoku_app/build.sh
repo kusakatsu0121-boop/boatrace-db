@@ -159,6 +159,7 @@ fi
 if [ -f "$RUNTIME/workflow_persistence_v0.1/persist_job.mjs" ]; then
   node --check "$RUNTIME/workflow_persistence_v0.1/persist_job.mjs"
   node --check "$RUNTIME/workflow_persistence_v0.1/restore_job.mjs"
+  node --check "$RUNTIME/workflow_persistence_v0.1/recover_jobs.mjs"
 fi
 if [ -f "$RUNTIME/workflow_report_access_v0.1/report_access.mjs" ]; then
   node --check "$RUNTIME/workflow_report_access_v0.1/report_access.mjs"

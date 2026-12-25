@@ -114,7 +114,7 @@ async function main() {
   const outputRoot = path.resolve(arg('--output-root', process.env.WORKFLOW_OUTPUT_ROOT || '/tmp/taishoku-jobs'));
   const referenceId = String(arg('--reference-id', '') || '').trim();
   const eventId = String(arg('--event-id', '') || '').trim();
-  const timeoutMs = Number(arg('--timeout-ms', '120000'));
+  const timeoutMs = Number(arg('--timeout-ms', '600000'));
   const maxArtifactBytes = Number(process.env.PERSISTENCE_MAX_ARTIFACT_BYTES || 20 * 1024 * 1024);
 
   if (!referenceId || !/^WF-[A-Za-z0-9_-]{1,80}$/.test(referenceId)) {

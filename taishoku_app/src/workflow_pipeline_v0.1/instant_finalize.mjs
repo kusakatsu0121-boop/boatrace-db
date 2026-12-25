@@ -17,7 +17,7 @@ function readJson(filePath) {
   }
 }
 
-async function waitUntilReady(jobDir, timeoutMs = 120000) {
+async function waitUntilReady(jobDir, timeoutMs = 600000) {
   const manifestPath = path.join(jobDir, 'job_manifest.json');
   const approvalPath = path.join(jobDir, 'approval.json');
   const started = Date.now();
@@ -38,7 +38,7 @@ async function waitUntilReady(jobDir, timeoutMs = 120000) {
   throw new Error('instant_finalize_timeout');
 }
 
-export async function finalizeInstantReport({ outputRoot, referenceId, token, timeoutMs = 120000 }) {
+export async function finalizeInstantReport({ outputRoot, referenceId, token, timeoutMs = 600000 }) {
   if (!REFERENCE_ID_RE.test(String(referenceId || ''))) throw new Error('invalid_reference_id');
   if (!TOKEN_RE.test(String(token || ''))) throw new Error('invalid_report_token');
   const root = path.resolve(outputRoot || process.env.WORKFLOW_OUTPUT_ROOT || '/tmp/taishoku-jobs');
@@ -66,7 +66,7 @@ export async function finalizeInstantReport({ outputRoot, referenceId, token, ti
 
 async function main() {
   const [outputRoot, referenceId, token, timeoutArg] = process.argv.slice(2);
-  const timeoutMs = Number(timeoutArg || '120000');
+  const timeoutMs = Number(timeoutArg || '600000');
   const result = await finalizeInstantReport({ outputRoot, referenceId, token, timeoutMs });
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }

@@ -7,7 +7,7 @@ root = Path(sys.argv[1])
 target = root / 'workflow_pipeline_v0.1' / 'instant_finalize.mjs'
 text = target.read_text(encoding='utf-8')
 
-anchor = "export async function finalizeInstantReport({ outputRoot, referenceId, token, timeoutMs = 120000 }) {"
+anchor = "export async function finalizeInstantReport({ outputRoot, referenceId, token, timeoutMs = 600000 }) {"
 if text.count(anchor) != 1:
     raise SystemExit('finalize anchor missing or duplicated')
 

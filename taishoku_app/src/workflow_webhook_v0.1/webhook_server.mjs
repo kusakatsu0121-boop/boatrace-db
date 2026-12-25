@@ -4,13 +4,17 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import pg from 'pg';
 import { resolveReportAccess } from '../workflow_report_access_v0.1/report_access.mjs';
+
+const { Client: PgClient } = pg;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(here, '..');
 const workerPath = path.join(here, 'queue_worker.mjs');
 const persistencePath = path.join(projectRoot, 'workflow_persistence_v0.1', 'persist_job.mjs');
 const instantFinalizePath = path.join(projectRoot, 'workflow_pipeline_v0.1', 'instant_finalize.mjs');
+const recoveryPath = path.join(projectRoot, 'workflow_persistence_v0.1', 'recover_jobs.mjs');
 const REPORT_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 function sendJson(res, status, body) {
@@ -360,6 +364,36 @@ function startWorker(queueRoot, outputRoot) {
   });
 }
 
+function recordIntake(id, payload) {
+  if (!process.env.DATABASE_URL) return;
+  const ref = referenceId(payload);
+  if (!ref) return;
+  const connectionString = process.env.DATABASE_URL;
+  const needsSsl = /sslmode=(require|verify-ca|verify-full)/i.test(connectionString) || /neon\.tech/i.test(connectionString);
+  const client = new PgClient({
+    connectionString,
+    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+  });
+  client.connect()
+    .then(() => client.query(
+      `INSERT INTO taishoku_jobs (
+         reference_id, event_id, status, delivery_allowed, automatic_delivery,
+         source_payload, persisted_at, updated_at
+       ) VALUES ($1, $2, 'received', NULL, FALSE, $3, NOW(), NOW())
+       ON CONFLICT (reference_id) DO NOTHING`,
+      [ref, id, JSON.stringify(payload)]))
+    .catch(error => console.error(JSON.stringify({ status: 'intake_record_error', reference_id: ref, error: error.message || String(error), automatic_delivery: false })))
+    .finally(() => client.end().catch(() => {}));
+}
+
+function spawnRecovery() {
+  if (!process.env.DATABASE_URL || !fs.existsSync(recoveryPath)) return;
+  const child = spawnDetached(recoveryPath, []);
+  child.on('error', error => {
+    console.error(JSON.stringify({ status: 'recovery_spawn_error', error: error.message || String(error), automatic_delivery: false }));
+  });
+}
+
 function startPersistence(outputRoot, id, payload) {
   if (!process.env.DATABASE_URL || !fs.existsSync(persistencePath)) {
     console.log(JSON.stringify({ status: 'persistence_not_started', database_url: Boolean(process.env.DATABASE_URL), persistence_path_exists: fs.existsSync(persistencePath), automatic_delivery: false }));
@@ -370,6 +404,7 @@ function startPersistence(outputRoot, id, payload) {
     console.log(JSON.stringify({ status: 'persistence_not_started', reason: 'missing_reference_id', automatic_delivery: false }));
     return;
   }
+  recordIntake(id, payload);
   console.log(JSON.stringify({ status: 'persistence_starting', reference_id: ref, event_id: id, output_root: outputRoot, automatic_delivery: false }));
   const child = spawnDetached(persistencePath, [
     '--output-root', outputRoot,
@@ -627,6 +662,7 @@ export function createWebhookServer(options = {}) {
         const payload = built.payload;
         const id = eventId(payload, rawBody);
         const afterAccept = () => {
+          recordIntake(id, payload);
           if (instantEnabled) startInstantFinalize(outputRoot, payload, token, id);
           else startPersistence(outputRoot, id, payload);
         };
@@ -735,6 +771,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         instant_web_report: process.env.INSTANT_WEB_REPORT === 'true' ? 'enabled' : 'disabled',
       }));
       startWorker(queueRoot, outputRoot);
+      spawnRecovery();
+      setInterval(spawnRecovery, 10 * 60 * 1000).unref();
     });
   } catch (error) {
     console.error(error.message || String(error));
