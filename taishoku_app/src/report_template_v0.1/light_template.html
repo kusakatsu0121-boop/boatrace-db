@@ -12,9 +12,10 @@
     section{background:#fff;border:1px solid #e5e9ef;border-radius:18px;padding:20px;margin-bottom:14px}
     h1{font-size:24px;line-height:1.4;margin:0 0 8px}
     h2{font-size:19px;line-height:1.4;margin:0 0 10px}
-    p,li{font-size:16px;line-height:1.75}
+    p,li{font-size:16px;line-height:1.8}
     ul{margin:0;padding-left:1.2em}
     .meta{display:block;font-size:14px;color:#46515e}
+    .amount-total{font-size:25px;font-weight:800;color:#16263a;white-space:nowrap}
     .warning{border-color:#e8b4b4;background:#fff7f7}
     .paid-btn{display:block;text-align:center;padding:15px 16px;border-radius:12px;background:#16263a;color:#fff;font-weight:800;text-decoration:none}
     .foot{font-size:13px;color:#46515e}
@@ -28,23 +29,18 @@
   </section>
 
   <section>
+    <h2>もらえる可能性がある金額</h2>
+    <ul>{{amount_rows}}</ul>
+  </section>
+
+  <section>
     <h2>まずやること</h2>
     <ul>{{task_rows}}</ul>
   </section>
 
   <section>
-    <h2>誰に聞くか</h2>
-    <ul>{{destination_rows}}</ul>
-  </section>
-
-  <section>
-    <h2>いつまでにやるか</h2>
-    <ul>{{deadline_rows}}</ul>
-  </section>
-
-  <section>
-    <h2>もらえる可能性がある金額</h2>
-    <ul>{{amount_rows}}</ul>
+    <h2>いつまでに・誰に聞くか</h2>
+    <ul>{{schedule_rows}}</ul>
   </section>
 
   <section class="warning">
@@ -55,15 +51,12 @@
   <section>
     <h2>もっと詳しく知りたい方へ</h2>
     <p>細かい計算、時系列のやることリスト、スケジュールは完全版で確認できます。このライト版で金額が出なかった項目も、完全版で必要な項目をそろえて計算できます。</p>
-    <p class="foot">出典：厚生労働省・ハローワーク・協会けんぽ等の公式案内をもとに作成（確認日 {{generated_date}}）。作り手：人事実務15年・社会保険労務士試験合格（登録社労士ではありません）。個別相談・申請代行は行いません。</p>
-  </section>
-
-  <section>
-    <h2>もっと詳しく知りたい方へ（有料版を準備中です）</h2>
+    <h2 style="margin-top:22px">有料版を準備中です</h2>
     <p>この診断の先に、あなたの退職日に合わせた「週ごとの行動表（時系列）」と「期限カレンダー」、保存版PDFをまとめた有料レポートを準備しています。価格は980円の予定です。</p>
     <p>金額は見込み（目安）で、計算の前提も一緒に示します。最終的な受給可否は実施機関が判断します。申請の提出は、これまでどおりご本人が窓口で行います（代行はしません）。</p>
     <p>準備ができたら、このボタンを押した方から順にご案内します。</p>
     <p><a class="paid-btn" href="/i/paid-interest?k=light">有料版の案内を受け取る（980円・準備中）</a></p>
+    <p class="foot">出典：厚生労働省・ハローワーク・協会けんぽ等の公式案内をもとに作成（確認日 {{generated_date}}）。作り手：人事実務15年・社会保険労務士試験合格（登録社労士ではありません）。個別相談・申請代行は行いません。</p>
   </section>
 </main>
 </body>

@@ -76,10 +76,14 @@ main{max-width:560px;margin:12vh auto;padding:32px 24px;text-align:center}
 .card{background:#fff;border:1px solid #e6e6e2;border-radius:18px;padding:34px 24px;box-shadow:0 6px 24px rgba(0,0,0,.05)}
 .spinner{width:34px;height:34px;border:4px solid #ddd;border-top-color:#333;border-radius:50%;margin:0 auto 22px;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
+.bar{height:6px;background:#e8ecf1;border-radius:99px;overflow:hidden;margin:20px 0 6px}
+.bar i{display:block;height:100%;width:40%;background:#16263a;border-radius:99px;animation:b 1.6s ease-in-out infinite}
+@keyframes b{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 h1{font-size:22px;margin:0 0 12px}p{line-height:1.7;margin:0;color:#555}
+.sub{font-size:13px;color:#687382;margin-top:14px}
 </style>
 </head>
-<body><main><div class="card"><div class="spinner"></div><h1>あなたのレポートを作成しています</h1><p>通常は数十秒で表示されます。<br>この画面は自動で更新されます。</p></div></main></body>
+<body><main><div class="card"><div class="spinner"></div><h1>あなたのレポートを作成しています</h1><p>通常は30秒〜1分ほどで表示されます。<br>この画面は自動で更新されます。そのままお待ちください。</p><div class="bar"><i></i></div><p class="sub">このページのアドレスを保存しておくと、途中で閉じてしまっても、あとから結果を開き直せます。</p></div></main></body>
 </html>`;
 }
 

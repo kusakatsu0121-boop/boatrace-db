@@ -88,8 +88,7 @@ def main() -> None:
     shown = matched if topic == 'deadlines' else matched[:4]
 
     task_rows = []
-    destinations: list[str] = []
-    deadlines: list[str] = []
+    schedule: list[tuple[str, str]] = []
     for t in shown:
         dest = t.get('destination') or ''
         timing = jp_date(t.get('due_date')) or t.get('timing') or ''
@@ -98,15 +97,16 @@ def main() -> None:
             f'<span class="meta">聞く先：{esc(dest)}</span>'
             f'<span class="meta">いつまでに：{esc(timing)}</span></li>'
         )
-        if dest and dest not in destinations:
-            destinations.append(dest)
         if t.get('due_date'):
-            deadlines.append(f'{esc(t.get("action"))}：{esc(jp_date(t.get("due_date")))}まで')
+            label = f'{esc(jp_date(t.get("due_date")))}まで：{esc(t.get("action"))}'
+            if dest:
+                label += f'（聞く先：{esc(dest)}）'
+            schedule.append((str(t.get('due_date')), label))
     if not task_rows:
         task_rows.append('<li>今の回答では、この部分について、すぐにやることは特定できませんでした。完全版で詳しく確認できます。</li>')
 
-    destination_rows = ''.join(f'<li>{esc(d)}</li>' for d in destinations) or '<li>完全版で確認できます。</li>'
-    deadline_rows = ''.join(f'<li>{d}</li>' for d in deadlines) or '<li>日付で決まる期限は、今の回答では特定できませんでした。退職日が決まったら、完全版か窓口で確認してください。</li>'
+    schedule.sort(key=lambda item: item[0])
+    schedule_rows = ''.join(f'<li>{label}</li>' for _, label in schedule) or '<li>日付で決まる期限は、今の回答では特定できませんでした。退職日が決まったら、完全版か窓口で確認してください。</li>'
 
     ei = evaluation.get('employment_insurance') or {}
     sho = evaluation.get('sickness_allowance') or {}
@@ -115,13 +115,13 @@ def main() -> None:
         scenario = next((s for s in ei.get('scenarios') or [] if s.get('id') == 'general'), None)
         if scenario and scenario.get('total_yen'):
             amount_rows.append(
-                f'<li>失業手当（基本手当）：1日あたり約{yen(ei["benefit_daily_yen"])} × {scenario["days"]}日 ＝ 約{yen(scenario["total_yen"])}（目安）</li>'
+                f'<li>失業手当（基本手当）：1日あたり約{yen(ei["benefit_daily_yen"])} × {scenario["days"]}日 ＝ <span class="amount-total">約{yen(scenario["total_yen"])}</span>（目安）</li>'
             )
         else:
-            amount_rows.append(f'<li>失業手当（基本手当）：1日あたり約{yen(ei["benefit_daily_yen"])}（目安）</li>')
+            amount_rows.append(f'<li>失業手当（基本手当）：1日あたり<span class="amount-total">約{yen(ei["benefit_daily_yen"])}</span>（目安）</li>')
     if topic in ('sho', 'amount') and sho.get('active') and (sho.get('amount') or {}).get('daily_yen'):
         amount_rows.append(
-            f'<li>傷病手当金：1日あたり約{yen(sho["amount"]["daily_yen"])}（目安。支給される日数によって総額は変わります）</li>'
+            f'<li>傷病手当金：1日あたり<span class="amount-total">約{yen(sho["amount"]["daily_yen"])}</span>（目安。支給される日数によって総額は変わります）</li>'
         )
     if topic in ('deadlines', 'insurance'):
         amount_rows.append('<li>この診断では金額は出しません。金額を知りたい場合は「手当の金額だけ」の診断か、完全版を使ってください。</li>')
@@ -134,13 +134,17 @@ def main() -> None:
     else:
         warning_rows = '<li>今の回答では、この部分については、特にありません。状況が変わったら、完全版でもう一度確認してください。</li>'
 
-    sections = '\n\n  '.join([
-        section('まずやること', ''.join(task_rows)),
-        section('誰に聞くか', destination_rows),
-        section('いつまでにやるか', deadline_rows),
-        section('もらえる可能性がある金額', ''.join(amount_rows)),
-        section('間違えると大変なこと', warning_rows, css='warning'),
-    ])
+    sec_tasks = section('まずやること', ''.join(task_rows))
+    sec_schedule = section('いつまでに・誰に聞くか', schedule_rows)
+    sec_amount = section('もらえる可能性がある金額', ''.join(amount_rows))
+    sec_warning = section('間違えると大変なこと', warning_rows, css='warning')
+    if topic in ('ei', 'sho', 'amount'):
+        ordered = [sec_amount, sec_tasks, sec_schedule, sec_warning]
+    elif topic == 'deadlines':
+        ordered = [sec_schedule, sec_tasks, sec_amount, sec_warning]
+    else:
+        ordered = [sec_tasks, sec_schedule, sec_amount, sec_warning]
+    sections = '\n\n  '.join(ordered)
 
     template = TEMPLATE.read_text(encoding='utf-8')
     rendered = (
