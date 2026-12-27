@@ -164,7 +164,7 @@ async function cli() {
       status: 'report_access_issued',
       report_id: result.reportId,
       reference_id: result.referenceId,
-      report_url: result.reportUrl,
+      // 2026-12-27: the report URL carries the access token; never log it.
       html_sha256: result.htmlSha256,
       automatic_delivery: false,
     }));

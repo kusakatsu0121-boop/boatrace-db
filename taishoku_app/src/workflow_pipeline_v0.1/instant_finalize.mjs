@@ -68,7 +68,11 @@ async function main() {
   const [outputRoot, referenceId, token, timeoutArg] = process.argv.slice(2);
   const timeoutMs = Number(timeoutArg || '600000');
   const result = await finalizeInstantReport({ outputRoot, referenceId, token, timeoutMs });
-  process.stdout.write(`${JSON.stringify(result)}\n`);
+  // 2026-12-27: do not print the report URL (access token) to stdout; the
+  // webhook server spawns this script with inherited stdio, so stdout lands
+  // in the hosting logs.
+  const { report_url: _omitted, ...printableResult } = result;
+  process.stdout.write(`${JSON.stringify(printableResult)}\n`);
 }
 
 if (process.argv[1] && process.argv[1].endsWith('instant_finalize.mjs')) {

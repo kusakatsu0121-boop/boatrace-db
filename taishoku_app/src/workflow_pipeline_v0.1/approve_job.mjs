@@ -138,7 +138,11 @@ async function approve(jobDirArg, approvedByArg, approvalNoteArg, options = {}) 
       report_html_sha256: htmlSha256,
       automatic_delivery: false,
     };
-    process.stdout.write(`${JSON.stringify(output)}\n`);
+    // 2026-12-27: never print the report URL (it carries the access token) to
+    // stdout - stdout is inherited by the server process and lands in the
+    // hosting logs. The returned object keeps the URL for in-process callers.
+    const { report_url: _omitted, ...printableOutput } = output;
+    process.stdout.write(`${JSON.stringify(printableOutput)}\n`);
     return output;
   } catch (error) {
     if (access?.reportId) {
