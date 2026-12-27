@@ -108,7 +108,7 @@ document.getElementById('start-light').addEventListener('click',()=>{
 });
 </script>
 <script>
-  window.goatcounter = { path: function(p){ return p + window.location.search; } };
+  window.goatcounter = { path: function(p){ return p.split('?')[0] + window.location.search; } };
 </script>
 <script data-goatcounter="https://kusakatsu0121-boop.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
