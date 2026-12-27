@@ -83,7 +83,7 @@ h1{font-size:22px;margin:0 0 12px}p{line-height:1.7;margin:0;color:#555}
 .sub{font-size:13px;color:#687382;margin-top:14px}
 </style>
 </head>
-<body><main><div class="card"><div class="spinner"></div><h1>あなたのレポートを作成しています</h1><p>通常は30秒〜1分ほどで表示されます。<br>この画面は自動で更新されます。そのままお待ちください。</p><div class="bar"><i></i></div><p class="sub">このページのアドレスを保存しておくと、途中で閉じてしまっても、あとから結果を開き直せます。</p></div></main></body>
+<body><main><div class="card"><div class="spinner"></div><h1>あなたのレポートを作成しています</h1><p>通常は30秒〜1分ほどで表示されますが、混み合っている時は10分ほどかかる場合があります。<br>画面を閉じずにお待ちください。再送信はしないでください。この画面は自動で更新されます。</p><div class="bar"><i></i></div><p class="sub">このページのアドレスを保存しておくと、途中で閉じてしまっても、あとから結果を開き直せます。</p></div></main></body>
 </html>`;
 }
 
