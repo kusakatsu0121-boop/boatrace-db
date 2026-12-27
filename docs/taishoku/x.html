@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <title>退職前チェックへ移動中…</title>
 <meta http-equiv="refresh" content="0; url=./?source=x">
-<script>location.replace('./?source=x');</script>
+<script>
+try{ fetch('https://taishoku-workflow-production-free.onrender.com/', {mode:'no-cors', keepalive:true}); }catch(_e){}
+location.replace('./?source=x');
+</script>
 </head>
 <body>
 <p>退職前チェックのページへ移動します。移動しない場合は<a href="./?source=x">こちら</a>を押してください。</p>
