@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退職日カルテ｜退職するとき見返すシリーズ</title>
+<style>
+:root{--ink:#1c2b3a;--navy:#16324f;--bg:#f2f5f9;--card:#fff;--line:#d7e0ec;--red:#d92d20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.65}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.series{font-size:13px;color:#fff;background:var(--navy);display:inline-block;padding:4px 14px;border-radius:999px}
+h1{font-size:25px;line-height:1.4;margin:12px 0 6px}
+.lead{font-size:15px;color:#45536a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 5px}
+input[type="date"]{width:100%;font-size:17px;padding:10px 12px;border:1.5px solid #b9c6d8;border-radius:9px}
+button{width:100%;font-size:18px;font-weight:800;color:#14213d;background:linear-gradient(180deg,#ffd968,#ffc53d);border:none;border-radius:11px;padding:15px;margin-top:12px;cursor:pointer}
+.item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:#1f7a78}
+.task{font-weight:700;font-size:15px}
+.meta{display:block;color:#5c6570;font-size:13px;margin-top:2px}
+.due{color:var(--red);font-weight:800}
+.phase{font-size:12.5px;color:#fff;background:#5b7a99;border-radius:6px;padding:1px 8px;margin-right:6px}
+.note{font-size:13px;color:#5c6570}
+.hidden{display:none}
+a.btn{display:block;text-align:center;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;border-radius:11px;padding:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="series">退職するとき見返すシリーズ ・ 親ページ</span>
+<h1>退職日カルテ</h1>
+<p class="lead">退職予定日を入れると、やること24項目が「あなたの期限の日付」つきで、期限の順に並びます。退職前に保存して、辞めるときに見返してください。</p>
+
+<div class="card">
+<label>退職予定日</label>
+<input type="date" id="rdate" value="2026-12-31">
+<button id="make">カルテを作る</button>
+</div>
+
+<div class="card hidden" id="result">
+<div id="list"></div>
+<a class="btn" href="kenko-hikaku.html">健康保険の金額を計算する（第1回のツール）</a>
+<p class="note" style="margin-top:12px">日付は一般的な期限の目安です。最終的な期限は各窓口（健康保険・ハローワーク・市区町村）が判断します。チェックはこのページを開いている間だけ有効です。</p>
+</div>
+
+<div class="card">
+<p class="note" style="margin:0">項目と根拠は「退職でやること一覧」（無料ツール研究所、2026年12月22日確認）に基づきます。聞く先は各項目に書いてあります。</p>
+</div>
+</div>
+
+<script>
+// phase: 0=退職前,1=退職日まで,2=退職直後,3=数週間〜数か月,4=状況別
+// due: {from:'loss'|'retire', days:n} または {months:n} または null
+var ITEMS = [
+ {p:0, task:"有給休暇の残り日数を会社に確認する", meta:"聞く先: 会社の人事・総務／根拠: 労働基準法 第39条"},
+ {p:0, task:"自分が入っている健康保険の種類を確認する（協会けんぽ／健康保険組合など）", meta:"聞く先: 健康保険証の記載、会社の人事／根拠: 健康保険法"},
+ {p:0, task:"退職金の制度があるか、就業規則で確認する", meta:"聞く先: 会社の人事／根拠: 就業規則・退職金規程"},
+ {p:0, task:"雇用保険に入っていた期間を確認する", meta:"聞く先: 会社の人事、給与明細／根拠: 雇用保険法"},
+ {p:0, task:"退職を伝える期限を就業規則で確認する", meta:"聞く先: 就業規則／根拠: 民法 第627条"},
+ {p:0, task:"体調が理由の場合は、医師に相談し、休職制度があるか確認する", meta:"聞く先: 医療機関、会社の人事／根拠: 就業規則"},
+ {p:1, task:"退職日と最終出勤日を会社と決める", meta:"注意: 傷病手当金を退職後も受けたい人は、退職日の出勤が条件に影響します"},
+ {p:1, task:"離職票を発行してもらうよう会社に頼む", meta:"聞く先: 会社の人事／根拠: 雇用保険法"},
+ {p:1, task:"健康保険証をいつ返すか確認する", meta:"聞く先: 会社の人事／根拠: 健康保険の資格は退職日の翌日に喪失"},
+ {p:1, task:"源泉徴収票の送り先（住所）を会社に伝える", meta:"聞く先: 会社の人事・給与担当／根拠: 所得税法"},
+ {p:1, task:"企業型DCに入っていた人は、移す先の案内をもらう", meta:"聞く先: 会社の人事／根拠: 確定拠出年金法", due:{from:'retire', months:6}, dueLabel:"移換の手続き"},
+ {p:2, task:"退職後の健康保険を決めて手続きする（家族の扶養／任意継続／国民健康保険）", meta:"聞く先: 市区町村、退職前の健康保険／根拠: 国民健康保険法、健康保険法", due:{from:'loss', days:13}, dueLabel:"国保はここまで（任意継続は20日以内＝別日付）", altDue:{from:'loss', days:19}, altLabel:"任意継続の申出"},
+ {p:2, task:"国民年金への切り替え手続きをする（次の会社にすぐ入る場合を除く）", meta:"聞く先: 市区町村の国民年金窓口／根拠: 国民年金法", due:{from:'loss', days:13}, dueLabel:"切り替え"},
+ {p:2, task:"住民税の払い方を確認する", meta:"聞く先: 会社の給与担当、市区町村／根拠: 地方税法"},
+ {p:3, task:"離職票が届いたら、ハローワークで失業手当の手続きをする", meta:"聞く先: 住所地のハローワーク／根拠: 雇用保険法", due:{from:'loss', days:364}, dueLabel:"受け取れる期間の終わり"},
+ {p:3, task:"失業認定日にハローワークへ行き、求職活動の実績を報告する", meta:"聞く先: ハローワーク／根拠: 雇用保険法"},
+ {p:3, task:"早く再就職できたら、再就職手当の対象になるか確認する", meta:"聞く先: ハローワーク／根拠: 雇用保険法"},
+ {p:3, task:"その年に年末調整を受けていない場合は、確定申告が必要か確認する", meta:"聞く先: 税務署、国税庁サイト／根拠: 所得税法"},
+ {p:4, task:"病気やけがで働けない期間がある: 傷病手当金の申請を確認する", meta:"聞く先: 加入している健康保険／根拠: 健康保険法 第99条"},
+ {p:4, task:"仕事中・通勤中の事故やけがが関係している: 先に労災保険を確認する", meta:"聞く先: 労働基準監督署、会社／根拠: 労働者災害補償保険法"},
+ {p:4, task:"退職した後、30日以上つづけて働けない状態になりそう: 失業手当の「受給期間の延長」を確認する", meta:"聞く先: ハローワーク／根拠: 雇用保険法"},
+ {p:4, task:"出産の予定がある: 出産手当金と育児休業給付を確認する", meta:"聞く先: 加入している健康保険、ハローワーク／根拠: 健康保険法、雇用保険法"},
+ {p:4, task:"年金を受けている: 給付との併給調整がないか確認する", meta:"聞く先: 年金事務所、加入している健康保険"},
+ {p:4, task:"障害者手帳を持っている: 失業手当の日数が変わる場合があるため確認する", meta:"聞く先: ハローワーク／根拠: 雇用保険法"}
+];
+var PHASE = ["退職を決める前","退職日まで","退職直後","数週間〜数か月","状況別"];
+function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d, n){ var x = new Date(d); x.setMonth(x.getMonth()+n); return x; }
+function fmt(d){ return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'; }
+document.getElementById('make').addEventListener('click', function(){
+  var v = document.getElementById('rdate').value; if(!v) return;
+  var retire = new Date(v+'T00:00:00');
+  var loss = addDays(retire, 1);
+  var rows = ITEMS.map(function(it){
+    var dueDate = null, dueText = '';
+    if(it.due){
+      var base = it.due.from==='loss' ? loss : retire;
+      dueDate = it.due.months ? addMonths(base, it.due.months) : addDays(base, it.due.days);
+      dueText = it.dueLabel+': <span class="due">'+fmt(dueDate)+'まで</span>';
+      if(it.altDue){
+        var ad = addDays(loss, it.altDue.days);
+        dueText += '／'+it.altLabel+': <span class="due">'+fmt(ad)+'まで</span>';
+      }
+    }
+    return {it:it, dueDate:dueDate, dueText:dueText};
+  });
+  rows.sort(function(a,b){
+    if(a.it.p!==b.it.p) return a.it.p-b.it.p;
+    if(a.dueDate&&b.dueDate) return a.dueDate-b.dueDate;
+    if(a.dueDate) return -1; if(b.dueDate) return 1; return 0;
+  });
+  document.getElementById('list').innerHTML = rows.map(function(r){
+    return '<div class="item"><input type="checkbox"><div><span class="phase">'+PHASE[r.it.p]+'</span><span class="task">'+r.it.task+'</span>' +
+      (r.dueText ? '<span class="meta">'+r.dueText+'</span>' : '') +
+      '<span class="meta">'+r.it.meta+'</span></div></div>';
+  }).join('');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+</script>
+<script>
+  window.goatcounter = { path: function(p){ return p.split('?')[0] + window.location.search; } };
+</script>
+<script data-goatcounter="https://kusakatsu0121-boop.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

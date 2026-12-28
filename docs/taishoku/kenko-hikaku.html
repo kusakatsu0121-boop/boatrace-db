@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退職後の健康保険 どっちが得？目安計算ツール｜退職するとき見返すシリーズ</title>
+<style>
+:root{--ink:#1c2b3a;--navy:#16324f;--red:#d92d20;--green:#12805c;--bg:#f2f5f9;--card:#fff;--line:#d7e0ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.65}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.series{font-size:13px;color:#fff;background:var(--navy);display:inline-block;padding:4px 14px;border-radius:999px;letter-spacing:.06em}
+h1{font-size:26px;line-height:1.4;margin:12px 0 6px}
+.lead{font-size:15px;color:#45536a;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+label:first-of-type{margin-top:0}
+input,select{width:100%;font-size:17px;padding:10px 12px;border:1.5px solid #b9c6d8;border-radius:9px;background:#fff}
+.hint{font-size:12.5px;color:#68707c;margin-top:4px}
+button{width:100%;font-size:18px;font-weight:800;color:#14213d;background:linear-gradient(180deg,#ffd968,#ffc53d);border:none;border-radius:11px;padding:15px;margin-top:6px;cursor:pointer;box-shadow:0 6px 14px rgba(255,181,46,.35)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.win{font-weight:800;color:var(--green)}
+.verdict{font-size:19px;font-weight:800;line-height:1.55;background:#eef7f1;border:1.5px solid #9fd4b6;border-radius:11px;padding:14px 16px;margin-bottom:12px}
+.note{font-size:13px;color:#5c6570}
+.note li{margin-bottom:5px}
+.ask{background:#fdf6e3;border:1.5px solid #ecd28a;border-radius:11px;padding:14px 16px;font-size:14px}
+.ask b{color:#7a5b00}
+.save{background:var(--navy);color:#fff;border-radius:11px;padding:14px 16px;font-size:14.5px;text-align:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="series">退職するとき見返すシリーズ ・ 第1回</span>
+<h1>退職後の健康保険、任意継続と国保<br>どっちが得か（目安計算）</h1>
+<p class="lead">退職前に保存して、辞めるときに見返してください。金額は目安です。条件で変わるので、最後は窓口で確認する案内まで付けています。</p>
+
+<div class="card">
+<h2>あなたの条件</h2>
+<label>前年の給与収入（額面・年収）</label>
+<input id="income" type="number" inputmode="numeric" value="600"><div class="hint">単位は万円。源泉徴収票の「支払金額」です</div>
+<label>退職時の標準報酬月額</label>
+<input id="hyojun" type="number" inputmode="numeric" value="32"><div class="hint">単位は万円。わからない場合は、退職前の月給（額面）のおおよその額を入れてください。給与明細の健康保険料の約2倍が目安です</div>
+<label>年齢</label>
+<select id="age"><option value="u40">40歳未満</option><option value="m" selected>40〜64歳</option><option value="o65">65歳以上</option></select>
+<label>国保に入る世帯の人数（本人を含む）</label>
+<input id="members" type="number" inputmode="numeric" value="1" min="1"><div class="hint">任意継続は家族がいても保険料が増えません。国保は人数分かかります</div>
+<label>離職のしかた</label>
+<select id="reason"><option value="no" selected>自己都合など（軽減なし）</option><option value="yes">会社都合・解雇・雇い止めなど（軽減あり）</option><option value="unknown">わからない</option></select>
+<div class="hint">会社都合などの場合は、国保の計算で給与所得を30%とみなす軽減があります（届出が必要です）</div>
+<label>退職する年月</label>
+<select id="retire">
+<option value="2026-3">2026年3月</option><option value="2026-6">2026年6月</option><option value="2026-9">2026年9月</option><option value="2026-12" selected>2026年12月</option><option value="2027-3">2027年3月</option><option value="2027-6">2027年6月</option><option value="2027-9">2027年9月</option><option value="2027-12">2027年12月</option>
+</select>
+<div class="hint">国保は「前の年の収入」で決まるので、辞める月で金額が大きく変わります</div>
+<label>退職したあとの月収の見込み</label>
+<input id="afterIncome" type="number" inputmode="numeric" value="0"><div class="hint">単位は万円。再就職の予定がなければ0のまま</div>
+<label>扶養に入れてくれる家族（配偶者・親など）</label>
+<select id="fuyo"><option value="no" selected>いない</option><option value="yes">いる（条件はこれから確認）</option></select>
+<div class="hint">扶養に入れれば保険料の負担がゼロになる場合があります。まず確認する価値があります</div>
+<label>お住まい</label>
+<select id="area"><option value="tokyo23" selected>東京23区（令和8年度）</option></select>
+<div class="hint">今は東京23区だけです。市区町村で金額は変わります</div>
+<button id="calc">計算する</button>
+</div>
+
+<div class="card hidden" id="result">
+<h2>結果（目安）</h2>
+<div id="deadlines" style="background:#fdf6e3;border:1.5px solid #ecd28a;border-radius:11px;padding:12px 16px;font-size:15px;margin-bottom:12px"></div>
+<div class="verdict" id="verdict"></div>
+<div id="flow" style="margin-bottom:12px"></div>
+<table>
+<tr><th>期間</th><th>任意継続</th><th>国民健康保険</th></tr>
+<tr><td id="p1label"></td><td id="n1"></td><td id="k1"></td></tr>
+<tr><td id="p2label"></td><td id="n2"></td><td id="k2"></td></tr>
+<tr><td id="p3label"></td><td id="n3"></td><td id="k3"></td></tr>
+<tr><td><b>合計（目安）</b></td><td id="ntot"></td><td id="ktot"></td></tr>
+</table>
+<p class="note" id="strategy" style="margin-top:12px"></p>
+<h2 style="margin-top:20px">料金以外の損得（ケース別）</h2>
+<div id="caseNotes"></div>
+<table>
+<tr><th>観点</th><th>任意継続</th><th>国民健康保険</th></tr>
+<tr><td>家族の保険料</td><td>扶養家族がいても増えない</td><td>人数分の均等割がかかる</td></tr>
+<tr><td>病気・けがの給付</td><td>傷病手当金・出産手当金は出ない（在職中からの継続給付は別）。健保組合なら付加給付が残る場合がある</td><td>傷病手当金・出産手当金はない。高額療養費はある</td></tr>
+<tr><td>出産の給付</td><td>出産育児一時金はある</td><td>出産育児一時金はある</td></tr>
+<tr><td>手続き</td><td>退職日の翌日から20日以内に申出（必着）。保険料は毎月納付、前納で少し割引</td><td>退職日の翌日から14日以内に市区町村へ。納付は市区町村の案内どおり</td></tr>
+<tr><td>切り替え</td><td>申出で翌月1日にやめて国保へ移れる。移ったら戻れない</td><td>任意継続には戻れない。再就職すれば勤務先の健康保険へ</td></tr>
+<tr><td>終わり</td><td>最長2年で終了。その後は国保か勤務先の健康保険</td><td>期限なし。収入が変われば翌年度の金額が変わる</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>大事な前提（逃げ道ではなく、事実です）</h2>
+<ul class="note" style="margin:0;padding-left:18px">
+<li>この計算は目安です。実際の金額は、市区町村・世帯の状況・年度で変わります。</li>
+<li>任意継続の申出は、退職日の翌日から20日以内です。過ぎると入れません。</li>
+<li>任意継続は最長2年。保険料は全額自己負担です。傷病手当金・出産手当金は出ません。</li>
+<li>任意継続は、申出をすれば翌月1日でやめられます（令和4年から）。やめたあとは国保に入れます。</li>
+<li>扶養家族がいる場合、任意継続は保険料が増えません。家族の健康保険の「扶養に入る」選択肢もあります。</li>
+<li>国保の加入手続きは、退職日の翌日から14日以内が原則です。</li>
+<li>任意継続をやめて国保に移ると、基本的に任意継続には戻れません。切り替えは慎重に。</li>
+<li>均等割の軽減（7割・5割・2割）には、所得の申告が必要になる場合があります。</li>
+<li>扶養に入れるかは、失業給付も収入に数えられるなど条件があります。家族の勤務先の健康保険に確認してください。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>この計算の根拠</h2>
+<ul class="note" style="margin:0;padding-left:18px">
+<li>料率: 令和8年度・東京23区（特別区は全区同率）。医療分 所得割7.51%・均等割47,600円／支援金分 2.80%・17,600円／介護分（40〜64歳）2.43%・17,800円／子ども・子育て支援金分 0.27%・均等割1,873円。算定基礎は前年の所得から基礎控除43万円を引いた額</li>
+<li>出典: 板橋区「国民健康保険料の計算方法」・東京都保健医療局「令和8年度 特別区国民健康保険料一覧表」・協会けんぽ「令和8年度の任意継続の標準報酬月額の上限（32万円）」</li>
+<li>任意継続: 協会けんぽ東京の料率（40〜64歳 11.70%／40歳未満 10.08%、標準報酬月額の上限32万円）</li>
+<li>2つ目以降の期間は、令和8年度の料率による目安です（令和9年度の料率はまだ決まっていません）。給与所得控除の最低保障74万円（令和8年分以降・給与収入220万円以下）も反映しています</li>
+<li>最終更新: 2026年12月28日。これは目安の計算で、実際の金額は市区町村の窓口で決まります</li>
+</ul>
+</div>
+
+<div class="ask">
+<b>正確な金額は、ここで確認できます</b><br>
+・国保の金額と軽減の手続き → お住まいの市区町村の国民健康保険の窓口<br>
+・任意継続の金額と申出 → 加入していた健康保険（協会けんぽの都道府県支部、または健康保険組合）<br>
+・離職理由と軽減の対象かどうか → ハローワーク（雇用保険受給資格者証に離職理由コードが載ります）
+</div>
+
+<p class="save" style="margin-top:14px">退職を考えたら、このページを見返してください。<br>次回は「退職でやること一覧」です。</p>
+</div>
+
+<script>
+// CALC-START
+function salaryIncome(rev, newMin){ // 給与収入(円) -> 給与所得(円)
+  var ded;
+  if(rev<=1625000) ded = 550000;
+  else if(rev<=1800000) ded = rev*0.4-100000;
+  else if(rev<=3600000) ded = rev*0.3+80000;
+  else if(rev<=6600000) ded = rev*0.2+440000;
+  else if(rev<=8500000) ded = rev*0.1+1100000;
+  else ded = 1950000;
+  if(newMin && rev<=2200000) ded = Math.max(ded, 740000); // 令和8年分から最低保障74万円
+  return Math.max(0, rev-ded);
+}
+function kokuhoYear(rev, age, members, keigen, newMin){ // 令和8年度・東京23区・年間(目安)
+  var si = salaryIncome(rev, newMin);
+  if(keigen) si = si*0.3;
+  var base = Math.max(0, si-430000);
+  var iryo = Math.min(670000, Math.floor(base*0.0751)+47600*members);
+  var shien = Math.min(260000, Math.floor(base*0.0280)+17600*members);
+  var kaigo = 0;
+  if(age==='m') kaigo = Math.min(170000, Math.floor(base*0.0243)+17800);
+  var kodomo = Math.min(30000, Math.floor(base*0.0027)+(1800+73)*members);
+  // 均等割の軽減の目安: 算定基礎が小さい世帯は7割軽減として近似(所得申告が前提)
+  var total = iryo+shien+kaigo+kodomo;
+  if(si<=430000){
+    var kinto = 47600*members+17600*members+(age==='m'?17800:0)+(1800+73)*members;
+    total = Math.round((total-kinto) + kinto*0.3);
+  }
+  return total;
+}
+function niniMonth(hyojunMan, age){ // 協会けんぽ東京・月額
+  if(age==='o65') return null;
+  var h = Math.min(hyojunMan*10000, 320000);
+  var rate = (age==='m') ? 0.1170 : 0.1008;
+  return Math.floor(h*rate);
+}
+function calc(o){
+  // 退職年月
+  var parts = o.retire.split('-'); var ry = parseInt(parts[0]), rm = parseInt(parts[1]);
+  // 期間1: 退職の翌月 〜 翌年の3月
+  var m1 = (rm===12) ? 3 : (12-rm)+3; if(rm===3) m1 = 12; // 3月退職は翌月4月から翌3月まで12か月
+  if(rm<3) m1 = 3-rm+12-12+ (3-rm) + 0; // 1,2月退職は対象外(選択肢にない)
+  // 期間2: その次の年度(4月〜翌3月)12か月、ただし任継は退職から24か月まで
+  var elapsed1 = m1; var m2 = Math.min(12, 24-elapsed1); var m3 = 24-elapsed1-m2;
+  // 国保の元になる収入: 年度1=前年の給与収入 / 年度2=退職した年の収入 / 年度3=退職後の収入×12
+  var monthlyBefore = o.incomeMan*10000/12;
+  var retireYearIncome = monthlyBefore*rm + o.afterIncomeMan*10000*Math.max(0,12-rm);
+  var kYear1 = kokuhoYear(o.incomeMan*10000, o.age, o.members, o.keigen, false);
+  var kYear2 = kokuhoYear(retireYearIncome, o.age, o.members, false, true);
+  var kYear3 = kokuhoYear(o.afterIncomeMan*10000*12, o.age, o.members, false, true);
+  var nm = niniMonth(o.hyojunMan, o.age);
+  function part(months, kYear, hasNini){
+    return { k: Math.round(kYear/12*months), n: (nm==null||!hasNini) ? null : nm*months, months: months };
+  }
+  var p1 = part(m1, kYear1, true);
+  var p2 = part(m2, kYear2, true);
+  var p3 = part(Math.max(0,m3), kYear3, m3>0);
+  if(m3<=0) p3 = {k: Math.round(kYear3/12*12), n: null, months: 12}; // 任継終了後は国保のみ(次の年度)
+  return {p1:p1, p2:p2, p3:p3, nm:nm};
+}
+// // CALC-END
+function yen(v){ return v==null ? '―' : v.toLocaleString('ja-JP')+'円'; }
+document.getElementById('calc').addEventListener('click', function(){
+  var reason = document.getElementById('reason').value;
+  var o = {
+    incomeMan: parseFloat(document.getElementById('income').value)||0,
+    hyojunMan: parseFloat(document.getElementById('hyojun').value)||0,
+    age: document.getElementById('age').value,
+    members: Math.max(1, parseInt(document.getElementById('members').value)||1),
+    keigen: reason==='yes',
+    retire: document.getElementById('retire').value,
+    afterIncomeMan: parseFloat(document.getElementById('afterIncome').value)||0,
+    fuyo: document.getElementById('fuyo').value
+  };
+  var r = calc(o);
+  function setRow(i, p){
+    document.getElementById('p'+i+'label').textContent = p.months+'か月';
+    document.getElementById('n'+i).textContent = yen(p.n);
+    document.getElementById('k'+i).textContent = yen(p.k);
+  }
+  setRow(1, r.p1); setRow(2, r.p2); setRow(3, r.p3);
+  var kt = r.p1.k + r.p2.k + (r.p3.k||0);
+  var nt = (r.p1.n||0) + (r.p2.n||0) + (r.p3.n||0);
+  document.getElementById('ktot').textContent = yen(kt);
+  document.getElementById('ntot').textContent = r.nm==null ? '対象外' : yen(nt);
+  var flow = [];
+  if(o.fuyo==='yes') flow.push('まず①家族の扶養に入れるか確認してください。入れれば保険料の負担がゼロになる場合があり、いちばん安い道です。');
+  if(reason==='yes') flow.push('②あなたの離職は国保の軽減（給与所得を30%とみなす）の対象の可能性があります。下の表の1つ目の期間は軽減込みで計算しています。');
+  else if(reason==='unknown') flow.push('②離職のしかたで国保の軽減が使える場合があります。ハローワークで離職理由を確認してください。');
+  flow.push('③金額の比較は下の表です。国保は前の年の収入で決まるので、辞める月と年度の切り替わりで正解が入れ替わることがあります。');
+  document.getElementById('flow').innerHTML = flow.map(function(t){return '<p style="margin:0 0 6px;font-size:14.5px">'+t+'</p>';}).join('');
+  var v = '';
+  if(r.nm==null) v = '65歳以上の方は任意継続には入れません。国保か、家族の扶養が選択肢です。';
+  else if(kt < nt) v = 'この条件では、国保のほうが合計で約'+Math.round((nt-kt)/10000)+'万円お得な目安です。ただし期間ごとに見ると入れ替わるので、切り替えの時期が大事です。';
+  else if(nt < kt) v = 'この条件では、任意継続のほうが合計で約'+Math.round((kt-nt)/10000)+'万円お得な目安です。ただし国保は年度が替わると下がるので、2つ目・3つ目の期間も見てください。';
+  else v = 'ほぼ同額の目安です。手続きの楽さと扶養の有無で選んでください。';
+  // 期限の自動表示（退職日=退職月の末日の前提）
+  var ry = parseInt(o.retire.split('-')[0]), rm2 = parseInt(o.retire.split('-')[1]);
+  var lastDay = new Date(ry, rm2, 0); // 退職日
+  var lossDay = new Date(ry, rm2, 1); // 資格喪失日=翌日
+  var dNini = new Date(lossDay); dNini.setDate(dNini.getDate()+19); // 喪失日から20日以内
+  var dKokuho = new Date(lossDay); dKokuho.setDate(dKokuho.getDate()+13); // 14日以内
+  var aprilYear = (rm2>=4) ? ry+1 : ry; if(rm2===3) aprilYear = ry; var dApril = new Date(aprilYear, 3, 1);
+  function fmt(d){ return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'; }
+  document.getElementById('deadlines').innerHTML =
+    '<b>あなたの期限</b><br>' +
+    '・任意継続の申出: <b>'+fmt(dNini)+'まで</b>（必着。過ぎると入れません）<br>' +
+    '・国保の加入手続き: <b>'+fmt(dKokuho)+'まで</b>が原則<br>' +
+    '・国保の金額が切り替わる日: <b>'+fmt(dApril)+'</b>（この日に再計算してください）<br>' +
+    '<a href="#" id="icsLink" style="color:#16324f;font-weight:700">この3つの日をカレンダーに登録する</a>';
+  document.getElementById('verdict').textContent = v;
+  document.getElementById('icsLink').addEventListener('click', function(ev){
+    ev.preventDefault();
+    function icsDate(d){ return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
+    function evl(d, title){ return 'BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:'+icsDate(d)+'\r\nSUMMARY:'+title+'\r\nEND:VEVENT\r\n'; }
+    var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\n' + evl(dNini,'任意継続の申出期限') + evl(dKokuho,'国保の加入手続き期限') + evl(dApril,'健康保険の再計算日（国保の金額が切り替わります）') + 'END:VCALENDAR\r\n';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
+    a.download = 'kenko-hoken-deadlines.ics'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  var cn = [];
+  if(o.members>=2) cn.push('家族がいる場合: 任意継続は扶養の保険料が増えません。国保は人数分かかります。上の金額差以上に、任意継続が有利になりやすい条件です。');
+  if(o.members===1) cn.push('単身の場合: 扶養の論点がないので、金額と給付の差が中心になります。');
+  if(o.keigen) cn.push('会社都合などの場合: 国保の軽減が効きます。ただし軽減は届出制で、離職票などが必要です。');
+  if(o.afterIncomeMan===0) cn.push('退職後に収入がない場合: 次の年度の国保は大きく下がります。任意継続を続けるか、4月の切り替えで国保へ移るかが分かれ目です。');
+  if(o.afterIncomeMan>0) cn.push('再就職の見込みがある場合: 再就職先の健康保険に入れば、任意継続も国保も終了します。再就職までの期間だけで比べてください。');
+  cn.push('通院が多い・出産の予定がある場合: 任意継続でも傷病手当金と出産手当金は出ません。ここは金額より給付の有無で決まります。');
+  document.getElementById('caseNotes').innerHTML = cn.map(function(t){return '<p style="margin:0 0 6px;font-size:14.5px">'+t+'</p>';}).join('');
+  document.getElementById('strategy').textContent = '任意継続は最長2年です。申出をすれば翌月1日でやめられるので、国保が安くなる年度に合わせて切り替えるのが基本の作戦です。切り替えたら戻れないので、4月の国保の金額が出てから判断してください。';
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+</script>
+<script>
+  window.goatcounter = { path: function(p){ return p.split('?')[0] + window.location.search; } };
+</script>
+<script data-goatcounter="https://kusakatsu0121-boop.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
