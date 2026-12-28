@@ -36,7 +36,7 @@ def render(answer):
         d=Path(td)
         ap=d/"a.json"; hp=d/"r.html"; pp=d/"r.pdf"; sp=d/"s.json"
         ap.write_text(json.dumps(answer,ensure_ascii=False),encoding="utf-8")
-        mod.render(ap,hp,pp,sp)
+        mod.render(ap,hp,sp)
         return hp.read_text(encoding="utf-8"), json.loads(sp.read_text(encoding="utf-8"))
 
 # Completed post-exit health insurance means no voluntary-continuation task.

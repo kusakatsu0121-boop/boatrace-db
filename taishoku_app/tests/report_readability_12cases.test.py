@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as td:
     for cid,answer in cases:
         ap=out/f"{cid}.json"; hp=out/f"{cid}.html"; pp=out/f"{cid}.pdf"; sp=out/f"{cid}.snapshot.json"
         ap.write_text(json.dumps(answer,ensure_ascii=False),encoding="utf-8")
-        mod.render(ap,hp,pp,sp)
+        mod.render(ap,hp,sp)
         html=hp.read_text(encoding="utf-8")
         text=initial_text(html)
         print(cid,"visible",len(text))

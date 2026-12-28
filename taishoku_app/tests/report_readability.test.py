@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as td:
     for name,answer,limit in cases:
         ap=root/f"{name}.json"; hp=root/f"{name}.html"; pp=root/f"{name}.pdf"; sp=root/f"{name}.snapshot.json"
         ap.write_text(json.dumps(answer,ensure_ascii=False),encoding="utf-8")
-        mod.render(ap,hp,pp,sp)
+        mod.render(ap,hp,sp)
         text=visible_text(hp.read_text(encoding="utf-8"))
         print(name,"initial_visible_chars",len(text))
         assert len(text) < limit, (name,len(text),limit)
