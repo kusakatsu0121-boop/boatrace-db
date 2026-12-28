@@ -138,6 +138,11 @@ python3 "$ROOT/patch_light_version_20261224.py" "$RUNTIME"
 python3 "$ROOT/patch_partial_version_20261224.py" "$RUNTIME"
 python3 "$ROOT/patch_no_stop_20261224.py" "$RUNTIME"
 
+# Split consent (2026-12-28): the forms ask consent as two separate required
+# questions. Derive per-item consent in the normalizer (from the maps'
+# consent_items labels) and require both items in the pipeline gate.
+python3 "$ROOT/patch_consent_split_20261228.py" "$RUNTIME"
+
 
 
 # pg is used only when DATABASE_URL is configured. Installing it here keeps
